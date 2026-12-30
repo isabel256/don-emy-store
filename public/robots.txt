@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /admin.html
 
-Sitemap: https://catalogo.carpinteriaoruna.com/sitemap.xml
+Sitemap: https://carpinteriaoruna.com/sitemap.xml
