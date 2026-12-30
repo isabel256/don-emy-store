@@ -33,7 +33,35 @@ if (hasCloudinaryConfig) {
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+
+
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'inicio.html'));
+});
+
+
+app.get('/catalogo', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get('/rastreo', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rastreo.html'));
+});
+
+app.get('/terminos-y-condiciones', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terminos.html'));
+});
+
+app.get('/politicas-de-privacidad', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacidad.html'));
+});
+
+
 app.use(express.static(path.join(__dirname, 'public')));
+
+
+
 
 const productSchema = new mongoose.Schema(
   {
@@ -562,7 +590,9 @@ async function connectDatabase() {
   }
   await mongoose.connect(MONGODB_URI);
 }
-
+app.get('/rastreo.html', (req, res) => res.redirect(301, '/rastreo'));
+app.get('/terminos.html', (req, res) => res.redirect(301, '/terminos-y-condiciones'));
+app.get('/privacidad.html', (req, res) => res.redirect(301, '/politicas-de-privacidad'));
 app.get('/api/products', async (req, res) => {
   try {
     const limit = parseInt(req.query.limit, 10);
@@ -1554,7 +1584,7 @@ connectDatabase()
           const desc =
             prod.description ||
             `${prod.name} en ${prod.category} — Precio S/ ${Number(prod.price || 0).toFixed(2)}. Compra en Don Emy.`;
-          const img = prod.image || 'https://catalogo.carpinteriaoruna.com/img/banner_web_don_emy.png';
+          const img = prod.image || 'https://carpinteriaoruna.com/img/banner_web_don_emy.png';
 
           html = html
             .replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
@@ -1595,7 +1625,7 @@ connectDatabase()
 
     app.get('/sitemap.xml', async (req, res) => {
       try {
-        const baseUrl = (process.env.SITE_URL || 'https://catalogo.carpinteriaoruna.com').replace(/\/+$/, '');
+        const baseUrl = (process.env.SITE_URL || 'https://carpinteriaoruna.com').replace(/\/+$/, '');
         const products = await Product.find({}, { code: 1, name: 1, updatedAt: 1 }).lean();
 
         const productUrls = products
