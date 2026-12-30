@@ -1286,6 +1286,7 @@
       </svg>
     </a>
   </div>
+  <p onclick="shareCurrentPreview"></p>
 
 
   <script>
@@ -3319,24 +3320,40 @@
       updatePreviewSubtotalLive();
     }
 
-    function shareCurrentPreview() {
-      if (!guardOnlineInteraction()) return;
-      if (!activePreviewProduct) return;
-      const name = activePreviewProduct.name || activePreviewProduct.nombre || 'Producto';
-      const price = getEffectivePrice(activePreviewProduct);
-      const text = `${name} - ${formatPEN(price)} · Store Don Emy`;
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(`${text} (${window.location.href})`).catch(() => { });
-      }
-      Swal.fire({
-        toast: true,
-        position: 'bottom-end',
-        showConfirmButton: false,
-        timer: 1600,
-        icon: 'info',
-        title: 'Enlace y datos copiados'
-      });
-    }
+   function shareCurrentPreview() {
+  if (!guardOnlineInteraction()) return;
+  if (!activePreviewProduct) return;
+
+  const name = activePreviewProduct.name || activePreviewProduct.nombre || 'Producto';
+  const price = getEffectivePrice(activePreviewProduct);
+  const text = `${name} - ${formatPEN(price)} · Store Don Emy`;
+
+  const baseUrl = window.location.hostname === 'localhost'
+    ? 'https://carpinteriaoruna.com/index.html'
+    : `${window.location.origin}${window.location.pathname}`;
+
+  const params = new URLSearchParams();
+  const code = activePreviewProduct.code || activePreviewProduct.id || '';
+  const img = activePreviewProduct.image || activePreviewProduct.imagen || '';
+  if (code) params.set('preview', String(code));
+  params.set('producto', String(name));
+  if (img) params.set('img', String(img));
+
+  const shareUrl = `${baseUrl}?${params.toString()}`;
+
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(`${text} (${shareUrl})`).catch(() => { });
+  }
+
+  Swal.fire({
+    toast: true,
+    position: 'bottom-end',
+    showConfirmButton: false,
+    timer: 1600,
+    icon: 'info',
+    title: 'Enlace y datos copiados'
+  });
+}
 
     function renderRelatedProducts(currentProd, pool = []) {
       const box = document.getElementById('relatedProductsGrid');
