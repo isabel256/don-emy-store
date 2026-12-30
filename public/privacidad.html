@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad | Don Emy</title>
+  <link rel="shortcut icon" href="/img/isotipo-donemy.webp" type="image/x-icon">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --don-naranja: #F46A08;
+      --don-naranja-claro: #FF7A1A;
+      --don-logo-rojo: #E11D48;
+      --don-logo-rojo-oscuro: #BE123C;
+      --don-blanco: #FFFFFF;
+      --don-verde: #16A34A;
+      --don-verde-oscuro: #15803D;
+    }
+
+    .enlace-linea {
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .enlace-linea:hover,
+    .enlace-linea:hover span {
+      color: var(--don-naranja);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- CABECERA -->
+  <header class="sticky top-0 z-30 bg-white border-b border-[#F46A08]/25 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="inline-flex items-center">
+        <img src="/img/logotipo_rojo.webp" alt="Store Don Emy" title="logo don emy"
+          class="h-20 sm:h-20 w-auto object-contain" />
+      </a>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="terminos.html"
+          class="px-3 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-[#F46A08] hover:bg-orange-50 transition">
+          Términos y Condiciones
+        </a>
+        
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <article class=" p-6 sm:p-10 space-y-6">
+      <div class="border-b border-slate-100 pb-5 space-y-2">
+        <!-- <span
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-[#E11D48] text-[11px] font-extrabold uppercase tracking-wider">
+          Ferretería y Hogar · Don Emy
+        </span> -->
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Política de Privacidad
+        </h1>
+        <p class="text-xs text-slate-400">
+          Última actualización: 2027
+        </p>
+      </div>
+
+      <section class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <h2 class="text-base font-extrabold text-slate-900">1. Datos que recopilamos</h2>
+        <p>
+          Recopilamos únicamente la información que proporcionas de forma voluntaria al interactuar con el sitio:
+        </p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Al registrar un pedido:</strong> tipo de comprobante (Boleta o Factura), DNI o RUC, nombres y apellidos o razón social, número de WhatsApp, dirección y detalle de los productos solicitados.</li>
+          <li><strong>Al suscribirte al boletín:</strong> tu dirección de correo electrónico.</li>
+          <li><strong>Al calificar productos:</strong> tu puntuación por estrella asociada a un identificador de visitante generado en tu navegador para evitar votos duplicados de la misma sesión.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <h2 class="text-base font-extrabold text-slate-900">2. Almacenamiento local en tu navegador</h2>
+        <p>
+          Este sitio utiliza el almacenamiento local del navegador (<em>localStorage</em>) para recordar tu carrito de compras, productos favoritos, calificaciones locales, historial reciente de pedidos en el dispositivo y preferencias básicas de navegación.
+        </p>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <h2 class="text-base font-extrabold text-slate-900">3. Finalidad del tratamiento</h2>
+        <p>
+          Utilizamos tus datos para procesar, consultar y dar seguimiento a tus pedidos, coordinar entregas o retiros, emitir comprobantes, calcular promedios de calificación de productos y enviar novedades o promociones a quienes se suscriban al boletín.
+        </p>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <h2 class="text-base font-extrabold text-slate-900">4. Conservación y seguridad</h2>
+        <p>
+          Conservamos la información de pedidos y suscripciones durante el tiempo necesario para la gestión comercial, atención postventa y fines operativos legítimos, aplicando medidas razonables para proteger su integridad. No vendemos tus datos personales a terceros.
+        </p>
+      </section>
+
+      <section class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <h2 class="text-base font-extrabold text-slate-900">5. Tus derechos</h2>
+        <p>
+          Puedes solicitar la actualización o eliminación de tu correo del boletín, así como realizar consultas sobre tus datos o pedidos, escribiendo a través de nuestros canales oficiales de contacto.
+        </p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="bg-white text-slate-700 border-t-4 border-[#E11D48] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-center md:text-left">
+        <div class="space-y-4">
+          <div class="flex flex-col items-center md:items-start gap-2">
+            <a href="index.html" class="inline-flex items-center">
+              <img src="/img/logotipo_rojo.webp" alt="Store Don Emy" title="logo don emy"
+                class="h-20 sm:h-20 w-auto object-contain" />
+            </a>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">SEDES</h3>
+            <p class="text-xs text-slate-600">Trujillo, La Libertad — Perú</p>
+            <p class="text-xs text-slate-600">Anexo Huanchilca, Chillia — Pataz, La Libertad</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1.5">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">CONTACTO</h3>
+            <p class="text-xs text-slate-600">
+              <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%2C%20quisiera%20asesor%C3%ADa%20comercial."
+                target="_blank" rel="noopener noreferrer"
+                class="group enlace-linea hover:text-[#F46A08] transition-colors">
+                <span class="group-hover:text-[#F46A08] transition-colors">Asesoría y pedidos</span>
+              </a>
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">ENLACES</h3>
+            <div
+              class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs text-slate-600">
+              <a href="/index.html?catalogo=1" class="enlace-linea hover:text-[#F46A08]">Catálogo</a>
+              <a href="index.html#catalogo" class="enlace-linea hover:text-[#F46A08]">Ir a Tienda</a>
+              <a href="rastreo.html" class="enlace-linea hover:text-[#F46A08]">Rastrear Pedido</a>
+              <a href="https://wa.me/51954176016" target="_blank" rel="noopener noreferrer"
+                class="enlace-linea hover:text-[#F46A08]">WhatsApp Directo</a>
+              <a href="terminos.html" class="enlace-linea hover:text-[#F46A08]">Términos y Condiciones</a>
+              <a href="privacidad.html" class="enlace-linea hover:text-[#F46A08]">Política de Privacidad</a>
+            </div>
+            <div
+              class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-[11px] text-slate-400">
+              <span>Boleta y Factura</span>
+              <span>·</span>
+              <span>Garantía de Productos</span>
+              <span>·</span>
+              <span>Soles (PEN)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 max-w-md mx-auto md:mx-0 md:ml-auto w-full">
+          <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">BOLETÍN</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Promociones, nuevos ingresos de ferretería y carpintería y ofertas. Directamente a tu correo.
+          </p>
+          <form id="newsletterForm" onsubmit="suscribirBoletin(event)"
+            class="mt-3 flex items-stretch rounded-lg overflow-hidden border border-slate-300 focus-within:border-[#F46A08] bg-white">
+            <input id="newsletterEmail" type="email" required placeholder="Dirección de correo electrónico"
+              class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white text-slate-800 placeholder:text-slate-400 outline-none" />
+            <button id="newsletterSubmitBtn" type="submit"
+              class="px-4 py-2.5 bg-[#F46A08] hover:bg-[#FF7A1A] text-white text-xs font-extrabold uppercase tracking-wide transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+              <span>REGISTRO</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div
+        class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>© <span id="footerYear">2027</span> DON EMY &amp; Todos los derechos reservados.</p>
+        <p class="text-[#E11D48] font-semibold">
+          Creado por <span class="text-[#F46A08]">Bitsyne Corporation.</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('footerYear').textContent = '2027';
+
+    async function suscribirBoletin(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletterEmail');
+      const btn = document.getElementById('newsletterSubmitBtn');
+      const correo = input.value.trim();
+      if (!correo) return;
+
+      const prevHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Enviando...</span>';
+
+      try {
+        const resp = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: correo })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || 'No se pudo registrar');
+        }
+        Swal.fire({
+          toast: true,
+          position: 'bottom-end',
+          showConfirmButton: false,
+          timer: 2000,
+          icon: 'success',
+          title: 'Correo registrado en el boletín'
+        });
+        input.value = '';
+      } catch (err) {
+        Swal.fire({
+          toast: true,
+          position: 'bottom-end',
+          showConfirmButton: false,
+          timer: 2500,
+          icon: 'error',
+          title: err.message || 'Error al registrar correo'
+        });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = prevHtml;
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Don Emy | Arte en Madera</title>
+    <meta name="description"
+        content="En Don Emy ofrecemos diseño exclusivo, calidad y durabilidad garantizada en cada pieza. Expertos en fabricación y restauración de muebles.">
+    <meta name="keywords"
+        content="carpintería, muebles a medida, restauración de muebles, madera, diseño exclusivo, Huanchilca - Chillia - La libertad">
+
+    <meta property="og:title" content="Don Emy | Arte en Madera">
+    <meta property="og:description"
+        content="Diseño exclusivo, calidad y durabilidad garantizada. Expertos en fabricación y restauración de muebles de alta calidad.">
+    <meta property="og:image" content="https://www.carpinteriaoruna.com/img/logotipo_rojo.webp">
+    <meta property="og:url" content="https://www.carpinteriaoruna.com">
+    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Carpintería Oruna | Arte en Madera">
+    <meta name="twitter:description" content="Diseño exclusivo, calidad y durabilidad garantizada.">
+    <meta name="twitter:image" content="https://www.carpinteriaoruna.com/img/logotipo_rojo.webp">
+
+    <link rel="shortcut icon" href="/img/isotipo-donemy.webp" type="image/x-icon">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --don-naranja: #F46A08;
+            --don-naranja-claro: #FF7A1A;
+            --don-logo-rojo: #E11D48;
+            --don-logo-rojo-oscuro: #BE123C;
+            --don-blanco: #FFFFFF;
+            --don-verde: #16A34A;
+            --don-verde-oscuro: #15803D;
+            --primary: #F46A08;
+            --dark: #FFFFFF;
+            --light: #1e293b;
+            --accent: #E11D48;
+        }
+
+        .swal2-container {
+            z-index: 3000 !important;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            scroll-behavior: smooth;
+        }
+
+        /* Hero Corporativo Naranja */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(95deg, rgba(15, 23, 42, 0.92) 0%, rgba(15, 23, 42, 0.78) 48%, rgba(244, 106, 8, 0.42) 100%), url('img/porty-port.jpeg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 7.5rem 8% 4.5rem;
+            color: #FFFFFF;
+        }
+
+        /* Tarjetas Estilo Catálogo */
+        .catalog-showcase {
+            padding: 4.5rem 8%;
+            background: #FFFFFF;
+        }
+
+        .catalog-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.25);
+            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+            cursor: pointer;
+        }
+
+        .catalog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 32px -18px rgba(244, 106, 8, 0.35);
+            border-color: #F46A08;
+        }
+
+        .catalog-img-box {
+            position: relative;
+            height: 185px;
+            background: #F8FAFC;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .catalog-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .catalog-card:hover .catalog-img-box img {
+            transform: scale(1.04);
+        }
+
+        .badge-oferta {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #E11D48;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .badge-estado-disp {
+            background: #FEF3C7;
+            color: #D97706;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 5px;
+            margin-right: 6px;
+            display: inline-block;
+        }
+
+        .pill-stock {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: #DCFCE7;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
+        }
+
+        .pill-stock.bajo {
+            background: #FEF9C3;
+            color: #A16207;
+            border-color: #FEF08A;
+        }
+
+        .pill-marca {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+        }
+
+        /* Servicios Empresariales */
+        .service-row-card {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-left: 5px solid #F46A08;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.2);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .service-row-card:hover {
+            transform: translateY(-5px);
+            border-left-color: #E11D48;
+            box-shadow: 0 18px 32px -18px rgba(15, 23, 42, 0.28);
+        }
+
+        .enlace-linea {
+            transition: color 0.2s ease, text-decoration-color 0.2s ease;
+        }
+
+        .enlace-linea:hover,
+        .enlace-linea:hover span {
+            color: var(--don-naranja);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-thickness: 1px;
+        }
+
+        body::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        body::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+            border: 2px solid #f1f5f9;
+        }
+
+        body::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <meta name="google-site-verification" content="WPwDTTC681vcJxU59kpdW30kR_YmQ87nPDUcl8iTziM" />
+</head>
+
+<body>
+
+    <nav
+        class="flex justify-between items-center px-[5%] py-3.5 bg-white/95 backdrop-blur-md fixed w-full top-0 z-[1000] border-b-2 border-[#F46A08]">
+
+        <a href="/index.html?catalogo=1" class="flex items-center gap-3">
+            <img src="/img/logotipo_rojo.webp" alt="Carpintería Oruna" title="Carpintería Oruna"
+                class="h-16 sm:h-20 w-auto object-contain">
+        </a>
+
+        <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-2 font-bold text-slate-800">
+                <span class="text-[#F46A08]"><i class="bi bi-geo-alt-fill text-[#E11D48]"></i></span>
+                <span class="text-sm md:text-base">CHILLIA, PERÚ</span>
+            </div>
+            <a href="/index.html?catalogo=1"
+                class="bg-[#F46A08] hover:bg-[#FF7A1A] text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full transition">
+                Ver Catálogo
+            </a>
+        </div>
+
+    </nav>
+
+    <section class="hero">
+        <div class="max-w-4xl">
+            <h1 class="font-['Playfair_Display'] text-5xl sm:text-6xl md:text-7xl leading-[1.08] mb-5 text-white">
+                Transformamos la <span class="text-[#F46A08]">Madera</span> en Obra de Arte
+            </h1>
+
+            <p class="text-lg sm:text-xl mb-8 text-slate-200 max-w-2xl leading-relaxed">
+                Diseño exclusivo, calidad y durabilidad garantizada para proyectos residenciales, comerciales e
+                institucionales.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 mb-10">
+                <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%2C%20quisiera%20solicitar%20una%20cotizaci%C3%B3n."
+                    target="_blank" rel="noopener noreferrer"
+                    class="bg-[#F46A08] hover:bg-[#FF7A1A] text-white px-8 py-4 rounded-lg font-extrabold uppercase tracking-wider text-sm hover:scale-105 transition-all shadow-lg shadow-orange-600/30 inline-flex items-center gap-2">
+                    <i class="bi bi-whatsapp text-lg"></i>
+                    <span>Solicitar Cotización</span>
+                </a>
+                <a href="/index.html?catalogo=1"
+                    class="bg-white hover:bg-slate-100 text-slate-900 px-7 py-4 rounded-lg font-bold uppercase tracking-wider text-sm hover:scale-105 transition-all shadow-lg inline-flex items-center gap-2">
+                    <span>Ver Catálogo</span>
+                    <i class="bi bi-arrow-right text-[#F46A08]"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl pt-5 border-t border-white/15 text-xs">
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 rounded-md bg-[#F46A08]/20 text-[#FF7A1A] flex items-center justify-center shrink-0">
+                        <i class="bi bi-shield-check text-base"></i>
+                    </span>
+                    <div>
+                        <p class="font-extrabold text-white uppercase tracking-wide">Garantía de Calidad</p>
+                        <p class="text-slate-300">Acabados firmes y duraderos</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 rounded-md bg-[#F46A08]/20 text-[#FF7A1A] flex items-center justify-center shrink-0">
+                        <i class="bi bi-receipt text-base"></i>
+                    </span>
+                    <div>
+                        <p class="font-extrabold text-white uppercase tracking-wide">Boleta y Factura</p>
+                        <p class="text-slate-300">Atención para hogar y empresa</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-8 h-8 rounded-md bg-[#F46A08]/20 text-[#FF7A1A] flex items-center justify-center shrink-0">
+                        <i class="bi bi-geo-alt text-base"></i>
+                    </span>
+                    <div>
+                        <p class="font-extrabold text-white uppercase tracking-wide">Cobertura Regional</p>
+                        <p class="text-slate-300">Chillia, Anexos y todo el Perú</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="catalog-showcase" id="productos-destacados" aria-label="Productos destacados">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+            <div>
+
+                <h2 class="text-2xl sm:text-3xl font-['Playfair_Display'] text-slate-900">
+                    Productos Destacados
+                </h2>
+            </div>
+            <a href="/index.html?catalogo=1"
+                class="text-xs font-extrabold uppercase tracking-wider text-[#E11D48] hover:text-[#F46A08] inline-flex items-center gap-1.5">
+                <span>Ver todo el catálogo</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div id="landingProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <a href="/index.html?catalogo=1?preview=1&producto=Ropero%20de%20Cedro&img=img%2Fropero-de-cedro.jpg"
+                class="catalog-card group">
+                <div>
+                    <div class="catalog-img-box mb-3">
+                        <img src="/img/isotipo-donemy.webp" alt="Don Emy"
+                            class="w-8 h-8 opacity-20 grayscale pointer-events-none select-none object-contain">
+                        <span
+                            class="w-7 h-7 rounded-full bg-white/90 text-slate-400 flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm">
+                            <i class="bi bi-heart text-xs"></i>
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 truncate mb-2">Ropero de Cedro a Medida</h3>
+                    <div class="flex items-end justify-between mb-3">
+                        <span class="text-base font-extrabold text-[#E11D48]">S/ 00.00</span>
+                        <span
+                            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center group-hover:border-[#F46A08] group-hover:text-[#F46A08] transition">
+                            <i class="bi bi-cart3 text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                        <span class="text-amber-400 tracking-tighter">★★★★★ <span
+                                class="text-slate-500 font-semibold">0.0 (0)</span></span>
+                        <span class="uppercase font-semibold">· UNID</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="pill-stock">Disponible (6)</span>
+                    <span class="pill-marca">Marca: Don emy</span>
+                </div>
+            </a>
+
+            <a href="/index.html?catalogo=1?preview=2&producto=Mesa%20de%20Centro%20en%20Madera%20Tornillo&img=img%2Fcomedor-rustico-imagen.jpeg"
+                class="catalog-card group">
+                <div>
+                    <div class="catalog-img-box mb-3">
+                        <img src="/img/isotipo-donemy.webp" alt="Don Emy"
+                            class="w-8 h-8 opacity-20 grayscale pointer-events-none select-none object-contain">
+                        <span
+                            class="w-7 h-7 rounded-full bg-white/90 text-slate-400 flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm">
+                            <i class="bi bi-heart text-xs"></i>
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 truncate mb-2">Mesa de Centro en Madera Tornillo</h3>
+                    <div class="flex items-end justify-between mb-3">
+                        <span class="text-base font-extrabold text-[#E11D48]">S/ 00.00</span>
+                        <span
+                            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center group-hover:border-[#F46A08] group-hover:text-[#F46A08] transition">
+                            <i class="bi bi-cart3 text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                        <span class="text-amber-400 tracking-tighter">★★★★★ <span
+                                class="text-slate-500 font-semibold">0.0 (0)</span></span>
+                        <span class="uppercase font-semibold">· UNID</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="pill-stock">Disponible (8)</span>
+                    <span class="pill-marca">Marca: Don Emy</span>
+                </div>
+            </a>
+
+            <a href="/index.html?catalogo=1?preview=3&producto=Sillas%20de%20Madera%20Reforzadas&img=img%2Fsillas-sencillas.jpg"
+                class="catalog-card group">
+                <div>
+                    <div class="catalog-img-box mb-3">
+                        <img src="/img/isotipo-donemy.webp" alt="Don Emy"
+                            class="w-8 h-8 opacity-20 grayscale pointer-events-none select-none object-contain">
+                        <span
+                            class="w-7 h-7 rounded-full bg-white/90 text-slate-400 flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm">
+                            <i class="bi bi-heart text-xs"></i>
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 truncate mb-2">Sillas de Madera Reforzadas</h3>
+                    <div class="flex items-end justify-between mb-3">
+                        <span class="text-base font-extrabold text-[#E11D48]">S/ 00.00</span>
+                        <span
+                            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center group-hover:border-[#F46A08] group-hover:text-[#F46A08] transition">
+                            <i class="bi bi-cart3 text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                        <span class="text-amber-400 tracking-tighter">★★★★☆ <span
+                                class="text-slate-500 font-semibold">0.0 (0)</span></span>
+                        <span class="uppercase font-semibold">· UNID</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="pill-stock bajo">Bajo stock (3)</span>
+                    <span class="pill-marca">Marca: don emy</span>
+                </div>
+            </a>
+
+            <a href="/index.html?catalogo=1?preview=4&producto=Cama%20Estructural%20de%20Madera&img=img%2Fcama-sencilla.png"
+                class="catalog-card group">
+                <div>
+                    <div class="catalog-img-box mb-3">
+                       
+                        <img src="/img/isotipo-donemy.webp" alt="Don Emy"
+                            class="w-8 h-8 opacity-20 grayscale pointer-events-none select-none object-contain">
+                        <span
+                            class="w-7 h-7 rounded-full bg-white/90 text-slate-400 flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm">
+                            <i class="bi bi-heart text-xs"></i>
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 truncate mb-2">Cama Estructural de Madera</h3>
+                    <div class="flex items-end justify-between mb-3">
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-base font-extrabold text-[#E11D48]">S/ 00.00</span>
+                           
+                        </div>
+                        <span
+                            class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center group-hover:border-[#F46A08] group-hover:text-[#F46A08] transition">
+                            <i class="bi bi-cart3 text-sm"></i>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                        <span class="text-amber-400 tracking-tighter">★★★★★ <span
+                                class="text-slate-500 font-semibold">0.0 (0)</span></span>
+                        <span class="uppercase font-semibold">· UNID</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="pill-stock">Disponible (7)</span>
+                    <span class="pill-marca">Marca: Don Emy</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="py-20 px-[8%] bg-slate-50 border-t border-slate-200/70" id="servicios">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 border-b border-slate-200 pb-6">
+            <div class="text-left">
+                <!-- <span class="text-xs font-extrabold uppercase tracking-widest text-[#E11D48] block mb-2">
+                    Línea de Soluciones
+                </span> -->
+                <h2 class="text-4xl sm:text-5xl font-['Playfair_Display'] text-slate-900">Nuestros Servicios</h2>
+                <p class="text-[#F46A08] font-bold tracking-[1.5px] uppercase mt-2 text-xs sm:text-sm">
+                    Especialistas en todo tipo de Madera
+                </p>
+            </div>
+            <p class="text-slate-600 text-xs sm:text-sm max-w-md md:text-right leading-relaxed">
+                Soluciones integrales en carpintería con estándares consistentes en estructura, medida y acabado.
+            </p>
+        </div>
+
+        <div class="space-y-6">
+            <a href="/index.html?catalogo=1"
+                class="service-row-card grid grid-cols-1 md:grid-cols-12 gap-6 items-center group">
+                <div class="md:col-span-4 overflow-hidden rounded-xl">
+                    <img src="img/Fabricación.jpg" alt="Fabricación"
+                        class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="md:col-span-8 text-left space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-[11px] font-extrabold uppercase tracking-widest text-[#F46A08] bg-orange-50 px-3 py-1 rounded-full">
+                            Línea 01
+                        </span>
+                        <i
+                            class="bi bi-arrow-right text-lg text-slate-400 group-hover:text-[#F46A08] group-hover:translate-x-1 transition-all"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-2xl font-bold group-hover:text-[#F46A08] transition-colors">
+                        Fabricación a Medida
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed max-w-2xl">
+                        Diseñamos piezas únicas: roperos de cedro, comedores robustos y cocinas integrales adaptadas a
+                        las dimensiones de tu espacio.
+                    </p>
+                </div>
+            </a>
+
+            <a href="/index.html?catalogo=1"
+                class="service-row-card grid grid-cols-1 md:grid-cols-12 gap-6 items-center group">
+                <div class="md:col-span-4 md:order-2 overflow-hidden rounded-xl">
+                    <img src="img/Reparación.jpg" alt="Reparación"
+                        class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="md:col-span-8 md:order-1 text-left space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-[11px] font-extrabold uppercase tracking-widest text-[#E11D48] bg-rose-50 px-3 py-1 rounded-full">
+                            Línea 02
+                        </span>
+                        <i
+                            class="bi bi-arrow-right text-lg text-slate-400 group-hover:text-[#E11D48] group-hover:translate-x-1 transition-all"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-2xl font-bold group-hover:text-[#F46A08] transition-colors">
+                        Reparación Estructural
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed max-w-2xl">
+                        Reforzamos estructuras, reparamos sillas y solucionamos problemas de humedad para extender la
+                        vida útil de tu mobiliario.
+                    </p>
+                </div>
+            </a>
+
+            <a href="/index.html?catalogo=1"
+                class="service-row-card grid grid-cols-1 md:grid-cols-12 gap-6 items-center group">
+                <div class="md:col-span-4 overflow-hidden rounded-xl">
+                    <img src="img/Mantenimiento.jpg" alt="Mantenimiento"
+                        class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="md:col-span-8 text-left space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-[11px] font-extrabold uppercase tracking-widest text-[#16A34A] bg-emerald-50 px-3 py-1 rounded-full">
+                            Línea 03
+                        </span>
+                        <i
+                            class="bi bi-arrow-right text-lg text-slate-400 group-hover:text-[#16A34A] group-hover:translate-x-1 transition-all"></i>
+                    </div>
+                    <h3 class="text-slate-900 text-2xl font-bold group-hover:text-[#F46A08] transition-colors">
+                        Mantenimiento y Acabados
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed max-w-2xl">
+                        Especialistas en laqueado y barnizado premium para resaltar la veta natural y proteger la
+                        superficie frente al uso diario.
+                    </p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <footer class="bg-white text-slate-700 border-t-4 border-[#E11D48] mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-center md:text-left">
+                <div class="space-y-4">
+                    <div class="flex flex-col items-center md:items-start gap-2">
+                        <a href="/index.html?catalogo=1" class="inline-flex items-center">
+                            <img src="/img/logotipo_rojo.webp" alt="Logotipo don emy" title="Logo Don Emy"
+                                class="h-20 sm:h-20 w-auto object-contain" />
+                        </a>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">SEDES</h3>
+                        <p class="text-xs text-slate-600">Trujillo, La Libertad — Perú</p>
+                        <p class="text-xs text-slate-600">Anexo Huanchilca, Chillia — Pataz, La Libertad</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">CONTACTO
+                        </h3>
+                        <p class="text-xs text-slate-600">
+                            <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%20quisiera%20asesor%C3%ADa%20comercial."
+                                target="_blank" rel="noopener noreferrer"
+                                class="group enlace-linea hover:text-[#F46A08] transition-colors">
+                                <span class="group-hover:text-[#F46A08] transition-colors">Asesoría y pedidos</span>
+                            </a>
+                        </p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">ENLACES
+                        </h3>
+                        <div
+                            class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1 text-xs text-slate-600">
+                            <a href="/index.html?catalogo=1" class="enlace-linea hover:text-[#F46A08]">Catálogo</a>
+                            <a href="rastreo.html" class="enlace-linea hover:text-[#F46A08]">Rastrear Pedido</a>
+                            <a href="https://wa.me/51954176016" target="_blank" rel="noopener noreferrer"
+                                class="enlace-linea hover:text-[#F46A08]">WhatsApp Directo</a>
+                            <a href="https://web.facebook.com/carpinteriaoruna" target="_blank"
+                                rel="noopener noreferrer" class="enlace-linea hover:text-[#F46A08]">Facebook</a>
+                            <a href="https://www.tiktok.com/@carpinteriaoruna" target="_blank" rel="noopener noreferrer"
+                                class="enlace-linea hover:text-[#F46A08]">TikTok</a>
+                            <a href="terminos.html" class="enlace-linea hover:text-[#F46A08]">Términos y Condiciones</a>
+                            <a href="privacidad.html" class="enlace-linea hover:text-[#F46A08]">Política de
+                                Privacidad</a>
+                        </div>
+                        <div
+                            class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1 text-[11px] text-slate-400">
+                            <span>Boleta y Factura</span>
+                            <span>·</span>
+                            <span>Garantía de Productos</span>
+                            <span>·</span>
+                            <span>Soles (PEN)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2 max-w-md mx-auto md:mx-0 md:ml-auto w-full">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#F46A08]">BOLETÍN</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Promociones, nuevos ingresos de ferretería y carpintería y ofertas. Directamente a tu correo.
+                    </p>
+                    <form id="newsletterForm" onsubmit="suscribirBoletin(event)"
+                        class="mt-3 flex items-stretch rounded-lg overflow-hidden border border-slate-300 focus-within:border-[#F46A08] bg-white">
+                        <input id="newsletterEmail" type="email" required placeholder="Dirección de correo electrónico"
+                            class="flex-1 min-w-0 px-3.5 py-2.5 text-xs bg-white text-slate-800 placeholder:text-slate-400 outline-none" />
+                        <button id="newsletterSubmitBtn" type="submit"
+                            class="px-4 py-2.5 bg-[#F46A08] hover:bg-[#FF7A1A] text-white text-xs font-extrabold uppercase tracking-wide transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+                            <span>REGISTRO</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div
+                class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© <span id="footerYear">2027</span> DON EMY &amp; Todos los derechos reservados.</p>
+                <p class="text-[#E11D48] font-semibold">
+                    Creado por <span class="text-[#F46A08]">Bitsyne Corporation.</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%20necesito%20ayuda."
+        target="_blank" rel="noopener noreferrer"
+        class="fixed bottom-6 right-6 flex items-center gap-3 bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-3 rounded-full shadow-lg hover:scale-105 transition-all z-[2000]">
+        <div
+            class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-[#16A34A] text-xl shadow-inner">
+            <i class="bi bi-whatsapp"></i>
+        </div>
+        <div class="flex flex-col pr-2">
+            <span class="text-[10px] uppercase tracking-wider opacity-80 leading-none">Soporte</span>
+            <span class="font-bold text-sm">¿Necesitas ayuda?</span>
+        </div>
+    </a>
+
+
+    <script>
+        let lastLandingProducts = [];
+
+        function getLandingOfferEndMs(prod) {
+            if (!prod || typeof prod !== 'object') return null;
+            const raw =
+                prod.offerEndsAt ??
+                prod.offer_ends_at ??
+                prod.offerExpiresAt ??
+                prod.offer_expires_at ??
+                prod.ofertaHasta ??
+                prod.oferta_hasta ??
+                prod.promoEndsAt ??
+                prod.promo_ends_at ??
+                null;
+
+            if (raw === null || raw === undefined || raw === '') return null;
+            if (typeof raw === 'number') {
+                if (!Number.isFinite(raw) || raw <= 0) return null;
+                return raw < 1e12 ? raw * 1000 : raw;
+            }
+            const ms = Date.parse(String(raw));
+            return Number.isNaN(ms) ? null : ms;
+        }
+
+        function isLandingOfferExpired(prod) {
+            const endMs = getLandingOfferEndMs(prod);
+            if (endMs === null) return false;
+            return Date.now() >= endMs;
+        }
+
+        function getLandingEffectivePrice(prod) {
+            const rawCurrent = Number(String(prod?.price ?? prod?.precio ?? 0).replace(/[^0-9.-]/g, ''));
+            const currentPrice = Number.isFinite(rawCurrent) && rawCurrent > 0 ? rawCurrent : 0;
+
+            const rawOld = Number(
+                String(
+                    prod?.oldPrice ??
+                    prod?.old_price ??
+                    prod?.precioAnterior ??
+                    prod?.precio_anterior ??
+                    prod?.normalPrice ??
+                    prod?.precioNormal ??
+                    0
+                ).replace(/[^0-9.-]/g, '')
+            );
+            const oldPrice = Number.isFinite(rawOld) && rawOld > 0 ? rawOld : 0;
+
+            if (isLandingOfferExpired(prod)) {
+                return oldPrice > 0 ? oldPrice : currentPrice;
+            }
+            return currentPrice;
+        }
+
+        function getLandingOldPrice(prod) {
+            if (isLandingOfferExpired(prod)) return 0;
+            const current = getLandingEffectivePrice(prod);
+            const rawOld = Number(
+                String(
+                    prod?.oldPrice ??
+                    prod?.old_price ??
+                    prod?.precioAnterior ??
+                    prod?.precio_anterior ??
+                    0
+                ).replace(/[^0-9.-]/g, '')
+            );
+            return Number.isFinite(rawOld) && rawOld > current && current > 0 ? rawOld : 0;
+        }
+
+        let previewUrlHandled = false;
+
+        async function abrirVistaPreviaDesdeUrl() {
+            if (previewUrlHandled) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const previewId = (params.get('preview') || params.get('id') || params.get('productoId') || '').trim();
+            const productoNombre = (params.get('producto') || params.get('nombre') || params.get('q') || '').trim();
+            const imgParam = (params.get('img') || params.get('imagen') || '').trim();
+
+            if (!previewId && !productoNombre) return;
+
+            const pool = Array.isArray(window.allProducts)
+                ? window.allProducts
+                : (Array.isArray(window.products) ? window.products : []);
+
+            let match = pool.find((p) => {
+                const ids = [p.id, p.code, p._id, p.idProducto, p.slug]
+                    .filter(Boolean)
+                    .map((v) => String(v).toLowerCase());
+                if (previewId && ids.includes(previewId.toLowerCase())) return true;
+                if (productoNombre) {
+                    const nom = String(p.name || p.nombre || '').toLowerCase();
+                    return nom === productoNombre.toLowerCase() || nom.includes(productoNombre.toLowerCase());
+                }
+                return false;
+            });
+
+            if (!match) {
+                try {
+                    const queryText = encodeURIComponent(productoNombre || previewId);
+                    const resp = await fetch(`/api/products?search=${queryText}&limit=10&offset=0`);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const list = Array.isArray(data)
+                            ? data
+                            : (Array.isArray(data.products) ? data.products : (Array.isArray(data.productos) ? data.productos : []));
+
+                        if (previewId) {
+                            match = list.find((p) =>
+                                [p.id, p.code, p._id, p.idProducto, p.slug]
+                                    .filter(Boolean)
+                                    .some((v) => String(v).toLowerCase() === previewId.toLowerCase())
+                            );
+                        }
+                        if (!match && list.length > 0) {
+                            match = list[0];
+                        }
+                    }
+                } catch (_) { }
+            }
+
+            if (!match && (previewId || productoNombre)) {
+                match = {
+                    id: previewId || productoNombre,
+                    code: previewId || '',
+                    name: productoNombre || `Producto ${previewId}`,
+                    image: imgParam || ''
+                };
+            }
+
+            if (match && typeof openProductPreview === 'function') {
+                previewUrlHandled = true;
+                const resolvedId = match.id || match.code || match._id || previewId || productoNombre;
+                openProductPreview(resolvedId, match);
+            }
+        }
+        document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+        const LANDING_PRODUCT_COUNT = 4; // Cambia a 3 o 4 según cuántos productos quieras mostrar
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function buildCatalogPreviewUrl(product) {
+            const params = new URLSearchParams();
+            const identifier = product.code ?? product.id ?? product._id ?? product.slug ?? product.idProducto ?? '';
+            if (identifier !== '') {
+                params.set('preview', String(identifier));
+            }
+            const title = product.name || product.nombre || product.title || '';
+            if (title) {
+                params.set('producto', String(title));
+            }
+            const img = product.image || product.imagen || product.foto || product.img || '';
+            if (img) {
+                params.set('img', String(img));
+            }
+            return `index.html?${params.toString()}`;
+        }
+
+
+        function renderLandingProductCards(products) {
+            lastLandingProducts = products;
+            const container = document.getElementById('landingProductsGrid');
+            if (!container) return;
+
+            const count = Math.max(1, Math.min(Number(LANDING_PRODUCT_COUNT) || 4, products.length));
+            const selected = products.slice(0, count);
+
+            const gridColsClass = count === 3
+                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
+                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5';
+            container.className = gridColsClass;
+
+            container.innerHTML = selected.map((prod) => {
+                const name = escapeHtml(prod.name || prod.nombre || prod.title || 'Producto');
+                const imgUrl = escapeHtml(prod.image || prod.imagen || prod.foto || prod.img || 'img/ropero-de-cedro.jpg');
+                const unit = escapeHtml(prod.unit || prod.unidad || 'UNID');
+                const brand = escapeHtml(prod.brand || prod.marca || 'Oruna');
+                const stockNum = Number(prod.stock ?? prod.cantidad ?? 10);
+                const ratingNum = Number(prod.ratingAvg ?? prod.rating ?? prod.calificacion ?? 4.8);
+                const reviewCount = Number(prod.ratingCount ?? prod.reviews ?? prod.totalResenas ?? 1);
+                const expired = isLandingOfferExpired(prod);
+                const priceVal = getLandingEffectivePrice(prod);
+                const oldPriceVal = getLandingOldPrice(prod);
+                const descuentoPct = expired ? 0 : Number(prod.descuento ?? prod.discount ?? 0);
+                const isOffer = !expired && Boolean(
+                    prod.enOferta || prod.oferta || descuentoPct > 0 || (oldPriceVal > priceVal && priceVal > 0)
+                );
+                const pctLabel = descuentoPct > 0
+                    ? `-${Math.round(descuentoPct)}%`
+                    : ((oldPriceVal > priceVal && priceVal > 0) ? `-${Math.round(((oldPriceVal - priceVal) / oldPriceVal) * 100)}%` : 'Oferta');
+
+                const priceFormatted = Number.isFinite(priceVal) && priceVal > 0
+                    ? `S/ ${priceVal.toFixed(2)}`
+                    : 'Consultar';
+                const oldPriceHtml = (Number.isFinite(oldPriceVal) && oldPriceVal > priceVal && priceVal > 0)
+                    ? `<span class="text-[11px] text-slate-400 line-through">S/ ${oldPriceVal.toFixed(2)}</span>`
+                    : '';
+
+                const stockBadge = Number.isFinite(stockNum) && stockNum <= 3 && stockNum > 0
+                    ? `<span class="pill-stock bajo">Bajo stock (${stockNum})</span>`
+                    : `<span class="pill-stock">Disponible (${Number.isFinite(stockNum) && stockNum > 0 ? stockNum : 10})</span>`;
+
+                const fullStars = Math.max(0, Math.min(5, Math.round(Number.isFinite(ratingNum) ? ratingNum : 4.8)));
+                const starsText = '★'.repeat(fullStars) + '☆'.repeat(5 - fullStars);
+                const href = escapeHtml(buildCatalogPreviewUrl(prod));
+
+                return `
+                    <a href="${href}" class="catalog-card group">
+                        <div>
+                            <div class="catalog-img-box mb-3">
+                                ${isOffer ? `<span class="badge-oferta">${escapeHtml(pctLabel)}</span>` : ''}
+                                <img src="${imgUrl}" alt="${name}">
+                                <span class="w-7 h-7 rounded-full bg-white/90 text-slate-400 flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm">
+                                    <i class="bi bi-heart text-xs"></i>
+                                </span>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-800 truncate mb-2">
+                                ${isOffer ? `<span class="badge-estado-disp">Oferta</span>` : ''}${name}
+                            </h3>
+                            <div class="flex items-end justify-between mb-3">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-base font-extrabold text-[#E11D48]">${escapeHtml(priceFormatted)}</span>
+                                    ${oldPriceHtml}
+                                </div>
+                                <span class="w-8 h-8 rounded-lg border border-slate-200 text-slate-700 flex items-center justify-center group-hover:border-[#F46A08] group-hover:text-[#F46A08] transition">
+                                    <i class="bi bi-cart3 text-sm"></i>
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                                <span class="text-amber-400 tracking-tighter">${starsText} <span class="text-slate-500 font-semibold">${(Number.isFinite(ratingNum) ? ratingNum : 4.8).toFixed(1)} (${Number.isFinite(reviewCount) ? reviewCount : 1})</span></span>
+                                <span class="uppercase font-semibold">· ${unit}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                            ${stockBadge}
+                            <span class="pill-marca">Marca: ${brand}</span>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function normalizarListaProductos(data) {
+            if (Array.isArray(data)) return data;
+            if (!data || typeof data !== 'object') return [];
+            for (const key of ['products', 'productos', 'items', 'data']) {
+                if (Array.isArray(data[key])) return data[key];
+            }
+            return [];
+        }
+
+        async function cargarProductosDesdeBackend() {
+            const limit = Math.max(1, Math.min(Number(LANDING_PRODUCT_COUNT) || 4, 4));
+            const endpoints = [
+                `/api/products?limit=${limit}&offset=0`,
+                `/api/productos?limit=${limit}&destacados=1`
+            ];
+
+            for (const url of endpoints) {
+                try {
+                    const resp = await fetch(url);
+                    if (!resp.ok) continue;
+                    const data = await resp.json();
+                    const list = normalizarListaProductos(data);
+                    if (list.length > 0) {
+                        renderLandingProductCards(list);
+                        return;
+                    }
+                } catch (_) {
+
+                }
+            }
+        }
+
+        cargarProductosDesdeBackend();
+
+
+
+        async function suscribirBoletin(e) {
+            e.preventDefault();
+            const input = document.getElementById('newsletterEmail');
+            const btn = document.getElementById('newsletterSubmitBtn');
+            const correo = input.value.trim();
+            if (!correo) return;
+
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Enviando...</span>`;
+
+            try {
+                const resp = await fetch('/api/newsletter', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: correo })
+                });
+                const data = await resp.json();
+
+                if (!resp.ok || !data.ok) {
+                    throw new Error(data.error || 'No se pudo registrar');
+                }
+
+                Swal.fire({
+                    toast: true,
+                    position: 'bottom-end',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    icon: 'success',
+                    title: 'Correo registrado en el boletín'
+                });
+                input.value = '';
+            } catch (err) {
+                Swal.fire({
+                    toast: true,
+                    position: 'bottom-end',
+                    showConfirmButton: false,
+                    timer: 2500,
+                    icon: 'error',
+                    title: err.message || 'Error al registrar correo'
+                });
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        setInterval(() => {
+            if (!lastLandingProducts.length) return;
+            const anyExpiredNow = lastLandingProducts.some((p) => {
+                const endMs = getLandingOfferEndMs(p);
+                return endMs !== null && Date.now() >= endMs;
+            });
+            if (anyExpiredNow) {
+                renderLandingProductCards(lastLandingProducts);
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rastrear Pedido | Don Emy</title>
+    <link rel="shortcut icon" href="/img/isotipo-donemy.webp" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        corp: {
+                            navy: '#1B3A8C',
+                            dark: '#10255C',
+                            royal: '#1D4ED8',
+                            slate: '#475569',
+                            gold: '#EAB308',
+                            amber: '#D97706',
+                            surface: '#F8FAFC',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .enlace-linea {
+            transition: color 0.2s ease, text-decoration-color 0.2s ease;
+        }
+
+        .enlace-linea:hover {
+            color: #1D4ED8;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            text-decoration-thickness: 1px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-corp-surface text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-2xs no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+            <a href="/index.html?catalogo=1" class="inline-flex items-center gap-2.5 shrink-0">
+                <img src="/img/logotipo_rojo.webp" alt="Don Emy"
+                    class="h-16 sm:h-20 w-auto object-contain" onerror="this.style.display='none'" />
+            </a>
+
+            <div class="flex items-center gap-2">
+                <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%2C%20deseo%20consultar%20el%20estado%20de%20mi%20pedido."
+                    target="_blank" rel="noopener noreferrer"
+                    class="sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-corp-gold hover:bg-corp-amber text-white text-xs font-bold transition">
+                    <svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path
+                            d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" />
+                    </svg>
+                    <span class="hidden sm:inline">No encuentro mi pedido</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- BUSCADOR PRINCIPAL -->
+        <section class="rounded-xl text-white p-5 sm:p-24 no-print">
+            <div class="grid lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-3">
+                    <div class="space-y-4">
+                        <h1
+                            class="text-xl sm:text-5xl font-extrabold tracking-tight p-2 text-slate-400 uppercase space-y-1.5 sm:space-y-2 leading-none">
+                            <span class="block">Conoce dónde se</span>
+                            <span class="block">encuentra tu envío</span>
+                        </h1>
+                        <p class="px-2 text-xs sm:text-sm text-slate-500 leading-relaxed">
+                            Ingresa el código exacto de tu pedido para consultar su estado.
+                        </p>
+                    </div>
+
+                    <form id="trackSearchForm" onsubmit="handleSearchSubmit(event)"
+                        class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="M21 21l-4.35-4.35" />
+                            </svg>
+                            <input id="orderCodeInput" type="text" required autocomplete="off" placeholder="Ej.31042"
+                                oninput="toggleClearInputBtn()"
+                                class="w-full pl-10 pr-10 py-3 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm font-bold border border-slate-300 outline-none focus:border-corp-gold focus:ring-2 focus:ring-corp-gold/40" />
+
+                            <button id="clearInputXBtn" type="button" onclick="clearTrackingSearch()"
+                                class="hidden px-2.5 py-1.5 absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+                                X
+                            </button>
+                        </div>
+                        <button id="trackSearchBtn" type="submit"
+                            class="px-6 py-3 rounded-lg bg-corp-gold hover:bg-amber-400 text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide transition cursor-pointer inline-flex items-center justify-center gap-2 shrink-0">
+
+                            <span>Buscar</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M5 12h14M13 5l7 7-7 7" />
+                            </svg>
+                        </button>
+
+                    </form>
+                </div>
+
+                <div class="lg:col-span-4 flex items-center justify-center">
+                    <img src="/img/camion_entrega_cajas.png" alt="Entrega de pedidos "
+                        class="w-full max-w-[260px] lg:max-w-none max-h-44 sm:max-h-48 object-contain rounded-lg p-2"
+                        onerror="this.style.display='none'" />
+                </div>
+            </div>
+        </section>
+
+        <!-- ESTADO DE CARGA -->
+        <div id="trackerLoading"
+            class="hidden rounded-xl bg-white border border-slate-200 p-10 text-center space-y-3 shadow-2xs">
+            <div class="mx-auto w-9 h-9 border-4 border-corp-navy border-t-corp-gold rounded-full animate-spin">
+            </div>
+            <p class="text-sm font-extrabold text-corp-navy">Cargando...</p>
+            <p class="text-xs text-slate-400">Verificando estado, ubicación y detalle de tu orden</p>
+        </div>
+
+        <!-- MENSAJE CUANDO NO EXISTE O HAY ERROR -->
+        <div id="trackerNotFound"
+            class="hidden rounded-xl bg-white border border-rose-200 p-8 sm:p-10 text-center space-y-3 shadow-2xs">
+            <div
+                class="mx-auto w-14 h-14 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M15 9l-6 6M9 9l6 6" />
+                </svg>
+            </div>
+            <h2 id="notFoundTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Pedido no encontrado </h2>
+            <p id="notFoundDesc" class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+                No hay ningún pedido registrado con ese código. Revisa el código en tu
+                comprobante o escríbenos por WhatsApp.
+            </p>
+        </div>
+
+        <!-- PANEL DE RESULTADOS PARA EL CLIENTE -->
+        <div id="trackerResult" class="hidden bg-white space-y-6">
+
+            <!-- AVISO DE PLAZO DE PAGO DE 24 HORAS (SOLO PEDIDOS PENDIENTES CON VENCIMIENTO) -->
+            <div id="paymentDeadlineBanner"
+                class="hidden mx-5 sm:mx-7 mt-5 sm:mt-7   border-b-4 border-amber-300  p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4 no-print">
+                <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">
+                        Confirmar pago
+                    </p>
+                    <p id="paymentDeadlineText" class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed"></p>
+                    <p id="paymentDeadlineSubtext" class="text-[11px] text-slate-600"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <div class="rounded-lg bg-white border border-amber-200 px-3.5 py-2 text-center">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Tiempo restante
+                        </span>
+                        <span id="paymentCountdownValue"
+                            class="text-base sm:text-lg font-extrabold tabular-nums text-amber-800">
+                            24:00:00
+                        </span>
+                    </div>
+
+                    <a id="paymentWhatsAppBtn" href="#" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold transition">
+                        Enviar comprobante
+                    </a>
+                </div>
+            </div>
+
+            <!-- RESUMEN, MÉTRICAS Y BARRA DE PROGRESO -->
+            <section class="rounded-2xl p-5 sm:p-7 space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span
+                                class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Código</span>
+                            <span id="resOrderCode"
+                                class="text-lg sm:text-2xl font-extrabold tracking-tight text-corp-navy break-all"></span>
+                            <button type="button" onclick="copyOrderCode()"
+                                class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:text-corp-navy cursor-pointer transition no-print">
+                                <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                                </svg>
+                                <span>Copiar</span>
+                            </button>
+                            <span id="resStatusBadge"
+                                class="px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide"></span>
+                        </div>
+                        <p id="resStatusSummary" class="text-xs sm:text-sm text-slate-600 font-semibold"></p>
+                        <p class="text-[11px] text-slate-400">
+                            Registrado: <span id="resCreatedDate" class="font-semibold text-slate-600"></span> ·
+                            Última actualización: <span id="resUpdatedAt" class="font-semibold text-slate-600"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- MÉTRICAS CLAVE -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-2">
+                    <div class="py-1">
+                        <div class="flex items-center gap-1.5 text-slate-400">
+                            <svg class="w-3.5 h-3.5 text-corp-royal shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <p class="text-[10px] font-bold uppercase tracking-wider">Ubicación / Punto actual</p>
+                        </div>
+                        <p id="resCurrentLocation" class="text-xs sm:text-sm font-extrabold text-corp-royal mt-1.5">
+                        </p>
+                    </div>
+
+                    <div class="py-1">
+                        <div class="flex items-center gap-1.5 text-slate-400">
+                            <svg class="w-3.5 h-3.5 text-corp-amber shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                            </svg>
+                            <p class="text-[10px] font-bold uppercase tracking-wider">Entrega estimada</p>
+                        </div>
+                        <p id="resEta" class="text-xs sm:text-sm font-extrabold text-corp-navy mt-1.5"></p>
+                    </div>
+
+                    <div class="py-1">
+                        <div class="flex items-center gap-1.5 text-slate-400">
+                            <svg class="w-3.5 h-3.5 text-corp-navy shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                                <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+                            </svg>
+                            <p class="text-[10px] font-bold uppercase tracking-wider">Comprobante</p>
+                        </div>
+                        <p id="resDocType" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1.5"></p>
+                    </div>
+
+                    <div class="py-1">
+                        <div class="flex items-center gap-1.5 text-slate-400">
+                            <svg class="w-3.5 h-3.5 text-corp-gold shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="5" width="20" height="14" rx="2" />
+                                <path d="M2 10h20" />
+                            </svg>
+                            <p class="text-[10px] font-bold uppercase tracking-wider">Total del pedido</p>
+                        </div>
+                        <p id="resTotalTop" class="text-sm sm:text-base font-extrabold text-corp-navy mt-1.5"></p>
+                    </div>
+                </div>
+
+                <!-- BARRA DE PROGRESO DE ETAPAS -->
+                <div class="pt-2 px-1 sm:px-4">
+                    <div class="relative flex items-center justify-between gap-2">
+                        <div class="hidden sm:block absolute left-8 right-8 top-4 h-1 rounded-full bg-slate-200 -z-0">
+                        </div>
+                        <div id="progressBarFill"
+                            class="hidden sm:block absolute left-8 top-4 h-1 rounded-full transition-all duration-500 -z-0"
+                            style="width: 0%;"></div>
+
+                        <div data-step-idx="0" class="relative z-10 flex flex-col items-center text-center flex-1">
+                            <div data-step-dot
+                                class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center">
+                                1
+                            </div>
+                            <span class="mt-2 text-[11px] sm:text-xs font-extrabold text-slate-700">Pendiente</span>
+                        </div>
+
+                        <div data-step-idx="1" class="relative z-10 flex flex-col items-center text-center flex-1">
+                            <div data-step-dot
+                                class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center">
+                                2
+                            </div>
+                            <span class="mt-2 text-[11px] sm:text-xs font-extrabold text-slate-700">En proceso</span>
+                        </div>
+
+                        <div data-step-idx="2" class="relative z-10 flex flex-col items-center text-center flex-1">
+                            <div data-step-dot
+                                class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 font-extrabold text-xs flex items-center justify-center">
+                                3
+                            </div>
+                            <span class="mt-2 text-[11px] sm:text-xs font-extrabold text-slate-700">Entregado</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CUERPO DIVIDIDO: HISTORIAL IZQUIERDA + CLIENTE/PRODUCTOS DERECHA -->
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+                <!-- HISTORIAL DE UBICACIONES Y MOVIMIENTOS -->
+                <section class="lg:col-span-5 rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between pb-3">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-corp-navy shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 6v6l4 2" />
+                            </svg>
+                            <h2 class="text-xs sm:text-sm font-extrabold text-corp-navy uppercase tracking-wide">
+                                Historial de seguimiento
+                            </h2>
+                        </div>
+                        <span id="resEventsCount" class="text-[11px] font-bold text-slate-400"></span>
+                    </div>
+
+                    <ol id="resTimeline" class="relative ml-3 space-y-5 py-1"></ol>
+                </section>
+
+                <!-- DATOS DEL CLIENTE + PRODUCTOS + IMPORTES -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <section class="rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center gap-2 pb-3">
+                            <svg class="w-4 h-4 text-corp-navy shrink-0" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <h2 class="text-xs sm:text-sm font-extrabold text-corp-navy uppercase tracking-wide">
+                                Datos de entrega y facturación
+                            </h2>
+                        </div>
+
+                        <dl class="grid sm:grid-cols-2 gap-4 text-xs">
+                            <div class="py-1">
+                                <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Cliente /
+                                    Razón Social</dt>
+                                <dd id="resClientName" class="font-extrabold text-slate-900 mt-1 text-sm"></dd>
+                            </div>
+                            <div class="py-1">
+                                <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Código de
+                                    cliente</dt>
+                                <dd id="resClientCode" class="font-extrabold text-corp-navy mt-1"></dd>
+                            </div>
+                            <div class="py-1">
+                                <dt id="resClientDocLabel"
+                                    class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">
+                                    Documento</dt>
+                                <dd id="resClientDoc" class="font-bold text-slate-800 mt-1"></dd>
+                            </div>
+                            <div class="py-1">
+                                <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Teléfono /
+                                    WhatsApp</dt>
+                                <dd id="resClientPhone" class="font-bold text-slate-800 mt-1"></dd>
+                            </div>
+                            <div class="sm:col-span-2 py-1">
+                                <dt class="font-bold text-slate-400 uppercase text-[10px] tracking-wider">Dirección de
+                                    entrega</dt>
+                                <dd id="resClientAddress" class="font-bold text-slate-800 mt-1"></dd>
+                            </div>
+                            <div id="resNotesRow" class="sm:col-span-2 hidden py-1">
+                                <dt class="font-bold text-corp-amber uppercase text-[10px] tracking-wider">Indicaciones
+                                    / Notas</dt>
+                                <dd id="resClientNotes" class="font-medium text-slate-700 mt-1"></dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between pb-3">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-corp-navy shrink-0" fill="none" stroke="currentColor"
+                                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                    viewBox="0 0 24 24">
+                                    <path
+                                        d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+                                    <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+                                </svg>
+                                <h2 class="text-xs sm:text-sm font-extrabold text-corp-navy uppercase tracking-wide">
+                                    Artículos del pedido
+                                </h2>
+                            </div>
+                            <span id="resItemsCount" class="text-xs font-extrabold text-corp-royal"></span>
+                        </div>
+
+                        <div id="resItemsList" class="space-y-1"></div>
+
+                        <div class="pt-4 mt-2 space-y-2 text-xs sm:text-sm">
+                            <div class="flex justify-between text-slate-500">
+                                <span>Subtotal</span>
+                                <span id="resSubtotal" class="font-bold text-slate-700"></span>
+                            </div>
+                            <div class="flex justify-between text-slate-500">
+                                <span>IGV (18%)</span>
+                                <span id="resIgv" class="font-bold text-slate-700"></span>
+                            </div>
+                            <div class="flex justify-between items-center pt-3 text-base font-extrabold text-corp-navy">
+                                <span>Total</span>
+                                <span id="resTotalBottom" class="text-corp-navy"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="bg-white text-slate-700 border-t-4 border-corp-gold mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start text-center md:text-left">
+
+                <!-- COLUMNA 1: LOGOTIPO -->
+                <div class="flex flex-col items-center md:items-start">
+                    <a href="index.html" class="inline-flex items-center">
+                        <img src="/img/logotipo_rojo.webp" alt="Store Don Emy"
+                            class="h-20 w-auto object-contain" />
+                    </a>
+                </div>
+
+                <!-- COLUMNA 2: SEDES -->
+                <div class="space-y-2">
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-corp-navy">SEDES</h3>
+                    <div class="space-y-1 text-xs text-slate-600">
+                        <p>Trujillo, La Libertad — Perú</p>
+                        <p>Anexo Huanchilca, Chillia — Pataz, La Libertad</p>
+                    </div>
+                </div>
+
+                <!-- COLUMNA 3: CONTACTO Y ENLACES -->
+                <div class="space-y-5">
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-corp-navy">
+                            CONTACTO
+                        </h3>
+                        <p class="text-xs">
+                            <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%2C%20quisiera%20asesor%C3%ADa%20comercial."
+                                target="_blank" rel="noopener noreferrer"
+                                class="enlace-linea text-slate-600 transition-colors">
+                                <span>Asesoría comercial y pedidos</span>
+                            </a>
+                        </p>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-corp-navy">ENLACES
+                        </h3>
+                        <div
+                            class="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                            <a href="/index.html?catalogo=1" class="enlace-linea hover:text-corp-navy">Catálogo</a>
+                            <a href="inicio.html"
+                                class="enlace-linea hover:text-corp-navy">Menu</a>
+                            <a href="https://wa.me/51954176016" target="_blank" rel="noopener noreferrer"
+                                class="enlace-linea hover:text-corp-navy">WhatsApp Directo</a>
+                            <a href="https://web.facebook.com/carpinteriaoruna" target="_blank"
+                                rel="noopener noreferrer" class="enlace-linea hover:text-[#F46A08]">Facebook</a>
+                            <a href="https://www.tiktok.com/@carpinteriaoruna" target="_blank" rel="noopener noreferrer"
+                                class="enlace-linea hover:text-[#F46A08]">TikTok</a>
+                            <a href="terminos.html" class="enlace-linea hover:text-[#F46A08]">Términos y Condiciones</a>
+                            <a href="privacidad.html" class="enlace-linea hover:text-[#F46A08]">Política de
+                                Privacidad</a>    
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div
+                class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>© <span id="footerYear">2026</span> DON EMY &amp; Todos los derechos reservados.</p>
+                <p class="text-corp-navy">
+                    Creado por <span>Bitsyne Corporation.</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const FALLBACK_LOGO = '/img/logotipo_rojo.webp';
+        const MIN_LOADING_MS = 450;
+
+        let currentOrderCode = '';
+        let activeAbortController = null;
+        let searchSeq = 0;
+        let paymentCountdownTimer = null;
+        let expiryRefreshTimeout = null;
+
+        function escapeHtml(str = '') {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatPEN(val) {
+            return 'S/ ' + Number(val || 0).toLocaleString('es-PE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatRemainingDuration(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return [
+                String(hours).padStart(2, '0'),
+                String(minutes).padStart(2, '0'),
+                String(seconds).padStart(2, '0')
+            ].join(':');
+        }
+
+        function clearPaymentTimer() {
+            if (paymentCountdownTimer) {
+                clearInterval(paymentCountdownTimer);
+                paymentCountdownTimer = null;
+            }
+            if (expiryRefreshTimeout) {
+                clearTimeout(expiryRefreshTimeout);
+                expiryRefreshTimeout = null;
+            }
+        }
+
+        function setupPaymentDeadlineBanner(order) {
+            clearPaymentTimer();
+
+            const bannerEl = document.getElementById('paymentDeadlineBanner');
+            const textEl = document.getElementById('paymentDeadlineText');
+            const subtextEl = document.getElementById('paymentDeadlineSubtext');
+            const countdownEl = document.getElementById('paymentCountdownValue');
+            const waBtnEl = document.getElementById('paymentWhatsAppBtn');
+
+            if (!bannerEl) return;
+
+            const statusUpper = String(order?.status || '').toUpperCase().trim();
+            const expiresMs = order?.expiresAt ? new Date(order.expiresAt).getTime() : NaN;
+
+            if (statusUpper !== 'PENDIENTE' || !Number.isFinite(expiresMs)) {
+                bannerEl.classList.add('hidden');
+                return;
+            }
+
+            const totalFormatted = formatPEN(order.total || 0);
+            const expiresDateFormatted = new Date(expiresMs).toLocaleString('es-PE');
+
+            if (textEl) {
+                textEl.textContent = `Tienes una orden pendiente de pago por ${totalFormatted}. Confirma tu pago antes de que venza el plazo de 24 horas`;
+            }
+            if (subtextEl) {
+                subtextEl.textContent = `Vence el: ${expiresDateFormatted} · Una vez validado el pago, pasará a la siguiente etapa.`;
+            }
+            if (waBtnEl) {
+                const waText = encodeURIComponent(
+                    `Hola Don Emy, adjunto comprobante de pago por ${totalFormatted} del pedido ${order.orderCode}.`
+                );
+                waBtnEl.href = `https://wa.me/51954176016?text=${waText}`;
+            }
+
+            bannerEl.classList.remove('hidden');
+
+            let hasTriggeredExpirySync = false;
+
+            const tick = () => {
+                const remainingMs = expiresMs - Date.now();
+                if (countdownEl) {
+                    countdownEl.textContent = formatRemainingDuration(remainingMs);
+                }
+
+                if (remainingMs <= 0) {
+                    clearPaymentTimer();
+                    if (countdownEl) countdownEl.textContent = '00:00:00';
+                    if (textEl) {
+                        textEl.textContent = 'El plazo de 24 horas ha vencido. Realiza una nueva compra...';
+                    }
+
+                    if (!hasTriggeredExpirySync && order.orderCode) {
+                        hasTriggeredExpirySync = true;
+                        expiryRefreshTimeout = setTimeout(() => {
+                            if (currentOrderCode === order.orderCode) {
+                                fetchRealOrder(order.orderCode);
+                            }
+                        }, 1500);
+                    }
+                }
+            };
+
+            tick();
+            paymentCountdownTimer = setInterval(tick, 1000);
+        }
+
+        function setLoadingState(isLoading) {
+            const loadingEl = document.getElementById('trackerLoading');
+            const btnEl = document.getElementById('trackSearchBtn');
+            if (loadingEl) loadingEl.classList.toggle('hidden', !isLoading);
+            if (btnEl) {
+                btnEl.disabled = isLoading;
+                btnEl.classList.toggle('opacity-70', isLoading);
+            }
+        }
+
+        function waitRemainingLoading(startedAt) {
+            const elapsed = Date.now() - startedAt;
+            const waitMs = Math.max(0, MIN_LOADING_MS - elapsed);
+            if (waitMs <= 0) return Promise.resolve();
+            return new Promise((resolve) => setTimeout(resolve, waitMs));
+        }
+
+        function getStatusConfig(rawStatus = '') {
+            const s = String(rawStatus).toUpperCase().trim();
+            if (s === 'ENTREGADO') {
+                return {
+                    stepIndex: 2,
+                    progressPct: 84,
+                    barClass: 'bg-emerald-700',
+                    badgeText: 'Entregado',
+                    badgeClass: 'bg-emerald-700 text-white',
+                    summary: 'Tu pedido ya fue entregado.'
+                };
+            }
+            if (s === 'EN PROCESO') {
+                return {
+                    stepIndex: 1,
+                    progressPct: 42,
+                    barClass: 'bg-corp-royal',
+                    badgeText: 'En proceso',
+                    badgeClass: 'bg-corp-royal text-white',
+                    summary: 'Pago confirmado. Tu pedido está en preparación o despacho.'
+                };
+            }
+            if (s === 'CANCELADO') {
+                return {
+                    stepIndex: 0,
+                    progressPct: 0,
+                    barClass: 'bg-rose-600',
+                    badgeText: 'Cancelado',
+                    badgeClass: 'bg-rose-600 text-white',
+                    summary: 'Este pedido fue cancelado por vencimiento del plazo de pago y su stock fue devuelto.'
+                };
+            }
+            return {
+                stepIndex: 0,
+                progressPct: 0,
+                barClass: 'bg-corp-amber',
+                badgeText: 'Pendiente',
+                badgeClass: 'bg-corp-gold text-white',
+                summary: 'Tu pedido está registrado y pendiente de confirmación de pago.'
+            };
+        }
+
+        function getStageDotStyle(status = '') {
+            const st = String(status || '').toUpperCase().trim();
+            if (st === 'ENTREGADO') return 'bg-emerald-700 ring-4 ring-emerald-100';
+            if (st === 'EN PROCESO') return 'bg-corp-royal ring-4 ring-blue-100';
+            if (st === 'CANCELADO') return 'bg-rose-600 ring-4 ring-rose-100';
+            return 'bg-corp-amber ring-4 ring-amber-100';
+        }
+
+        function getCompactNote(ev = {}) {
+            if (ev.note && String(ev.note).trim()) return String(ev.note).trim();
+            const st = String(ev.status || '').toUpperCase().trim();
+            if (st === 'ENTREGADO') return 'Entrega confirmada en sistema.';
+            if (st === 'EN PROCESO') return 'Pedido en preparación y despacho.';
+            if (st === 'CANCELADO') return 'Pedido cancelado y stock devuelto.';
+            return 'Orden registrada en espera de confirmación de pago.';
+        }
+
+        function formatDocBadge(docType = '') {
+            const t = String(docType || 'BOLETA').toUpperCase().trim();
+            return t === 'FACTURA' ? 'FACTURA' : 'BOLETA';
+        }
+
+        function formatEstimatedEta(rawEta = '', isDelivered = false, isCancelled = false) {
+            if (isDelivered) return 'Entregado';
+            if (isCancelled) return 'Cancelado';
+
+            const clean = String(rawEta || '').trim();
+            if (!clean || clean.toLowerCase() === 'por coordinar') {
+                return 'Por coordinar';
+            }
+
+            if (/hoy|mañana|·|hora\s+de\s+llegada|llegada|estimado|aprox/i.test(clean)) {
+                return clean;
+            }
+
+            const timeMatch = clean.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+            if (timeMatch) {
+                let hour = parseInt(timeMatch[1], 10);
+                const mins = timeMatch[2] || '00';
+                let period = (timeMatch[3] || '').toUpperCase();
+
+                if (!period) {
+                    if (hour >= 12) {
+                        period = 'PM';
+                        if (hour > 12) hour -= 12;
+                    } else {
+                        period = 'AM';
+                        if (hour === 0) hour = 12;
+                    }
+                } else if (hour === 0) {
+                    hour = 12;
+                }
+
+                return `Estimado: ${hour}:${mins} ${period}`;
+            }
+
+            return `Estimado: ${clean}`;
+        }
+
+        function showNotFound(title = 'Pedido no encontrado', desc = 'No encontramos ningún pedido con ese código.') {
+            clearPaymentTimer();
+            currentOrderCode = '';
+            setLoadingState(false);
+            document.getElementById('trackerResult').classList.add('hidden');
+            document.getElementById('notFoundTitle').textContent = title;
+            document.getElementById('notFoundDesc').textContent = desc;
+            document.getElementById('trackerNotFound').classList.remove('hidden');
+        }
+
+        function toggleClearInputBtn() {
+            const inputEl = document.getElementById('orderCodeInput');
+            const clearBtn = document.getElementById('clearInputXBtn');
+            if (!inputEl || !clearBtn) return;
+            clearBtn.classList.toggle('hidden', inputEl.value.trim().length === 0);
+        }
+
+        function clearTrackingSearch() {
+            if (activeAbortController) {
+                activeAbortController.abort();
+            }
+            clearPaymentTimer();
+            searchSeq++;
+            currentOrderCode = '';
+            setLoadingState(false);
+            document.getElementById('orderCodeInput').value = '';
+            toggleClearInputBtn();
+            document.getElementById('trackerResult').classList.add('hidden');
+            document.getElementById('trackerNotFound').classList.add('hidden');
+            document.getElementById('paymentDeadlineBanner').classList.add('hidden');
+            document.getElementById('resTimeline').innerHTML = '';
+            document.getElementById('resItemsList').innerHTML = '';
+
+            const url = new URL(window.location.href);
+            url.searchParams.delete('codigo');
+            url.searchParams.delete('code');
+            window.history.replaceState({}, '', url);
+        }
+
+        function renderOrder(order) {
+            currentOrderCode = order.orderCode;
+            setLoadingState(false);
+
+            const statusUpper = String(order.status || '').toUpperCase().trim();
+            const cfg = getStatusConfig(statusUpper);
+            const isDelivered = cfg.stepIndex === 2;
+            const isCancelled = statusUpper === 'CANCELADO';
+            const items = Array.isArray(order.items) ? order.items : [];
+            const events = Array.isArray(order.events) ? order.events : [];
+
+            const total = Number(order.total || 0);
+            const subtotal = order.subtotal !== undefined ? Number(order.subtotal) : +(total / 1.18).toFixed(2);
+            const igv = order.igv !== undefined ? Number(order.igv) : +(total - subtotal).toFixed(2);
+
+            document.getElementById('trackerNotFound').classList.add('hidden');
+            document.getElementById('trackerResult').classList.remove('hidden');
+
+            setupPaymentDeadlineBanner(order);
+
+            document.getElementById('resOrderCode').textContent = order.orderCode;
+            document.getElementById('resStatusSummary').textContent = cfg.summary;
+            document.getElementById('resCreatedDate').textContent = order.date || '—';
+            document.getElementById('resUpdatedAt').textContent = order.updatedAt
+                ? new Date(order.updatedAt).toLocaleString('es-PE')
+                : (order.date || '—');
+
+            const badge = document.getElementById('resStatusBadge');
+            badge.textContent = cfg.badgeText;
+            badge.className = `px-3 py-1 rounded-md text-xs font-extrabold uppercase ${cfg.badgeClass}`;
+
+            const rawLoc = String(order.currentLocation || '').trim();
+            const isDefaultLoc = !rawLoc || rawLoc.toLowerCase().includes('recepción');
+            const displayLocation = isDelivered
+                ? (order.clientAddress || (isDefaultLoc ? 'Entregado al cliente' : rawLoc))
+                : (rawLoc || 'Recepción Don Emy');
+
+            const displayEta = formatEstimatedEta(order.estimatedDelivery, isDelivered, isCancelled);
+
+            const locEl = document.getElementById('resCurrentLocation');
+            locEl.textContent = displayLocation;
+            locEl.className = `text-xs sm:text-sm font-extrabold mt-1.5 ${
+                isDelivered ? 'text-emerald-700' : (isCancelled ? 'text-rose-700' : 'text-corp-royal')
+            }`;
+
+            const etaEl = document.getElementById('resEta');
+            etaEl.textContent = displayEta;
+            etaEl.className = `text-xs sm:text-sm font-extrabold mt-1.5 ${
+                isDelivered ? 'text-emerald-700' : (isCancelled ? 'text-rose-700' : 'text-corp-navy')
+            }`;
+
+            document.getElementById('resDocType').textContent = formatDocBadge(order.docType);
+            document.getElementById('resTotalTop').textContent = formatPEN(total);
+
+            const progressBar = document.getElementById('progressBarFill');
+            progressBar.style.width = `${cfg.progressPct}%`;
+            progressBar.className = `hidden sm:block absolute left-8 top-4 h-1 transition-all duration-500 -z-0 ${cfg.barClass}`;
+
+            const completedColorByStep = ['bg-corp-amber', 'bg-corp-royal', 'bg-emerald-700'];
+            document.querySelectorAll('[data-step-idx]').forEach((stepEl) => {
+                const idx = Number(stepEl.getAttribute('data-step-idx'));
+                const dot = stepEl.querySelector('[data-step-dot]');
+                if (!dot) return;
+                dot.className = 'w-8 h-8 rounded-full font-extrabold text-xs flex items-center justify-center border-4 border-white shadow-2xs transition';
+
+                const isCompleted = idx < cfg.stepIndex || (isDelivered && idx === cfg.stepIndex);
+                if (isCompleted) {
+                    dot.classList.add(completedColorByStep[idx] || 'bg-corp-royal', 'text-white');
+                    dot.textContent = '✓';
+                } else if (idx === cfg.stepIndex) {
+                    if (isCancelled) {
+                        dot.classList.add('bg-rose-600', 'text-white', 'ring-2', 'ring-rose-200');
+                        dot.textContent = '✕';
+                    } else {
+                        dot.classList.add('bg-corp-navy', 'text-corp-gold', 'ring-2', 'ring-corp-royal');
+                        dot.textContent = String(idx + 1);
+                    }
+                } else {
+                    dot.classList.add('bg-slate-200', 'text-slate-500');
+                    dot.textContent = String(idx + 1);
+                }
+            });
+
+            document.getElementById('resEventsCount').textContent = `${events.length} registro(s)`;
+            const timelineEl = document.getElementById('resTimeline');
+            if (!events.length) {
+                timelineEl.innerHTML = `<li class="ml-5 text-xs text-slate-400">Sin movimientos adicionales registrados.</li>`;
+            } else {
+                timelineEl.innerHTML = events.map((ev) => {
+                    const dotStyle = getStageDotStyle(ev.status || ev.title);
+                    const fechaStr = ev.createdAt ? new Date(ev.createdAt).toLocaleString('es-PE') : '';
+                    const shortNote = getCompactNote(ev);
+
+                    return `
+            <li class="ml-5">
+              <span class="absolute -left-[9px] mt-1 w-4 h-4 rounded-full border-2 border-white ${dotStyle}"></span>
+              <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3">
+                <div class="flex flex-wrap items-baseline justify-between gap-1">
+                  <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(ev.title || ev.status || 'Movimiento')}</h3>
+                  <span class="text-[11px] font-semibold text-slate-400">${escapeHtml(fechaStr)}</span>
+                </div>
+                <p class="text-[11px] font-bold text-corp-slate mt-0.5">
+                  ${escapeHtml(ev.location || '')}
+                </p>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(shortNote)}</p>
+              </div>
+            </li>
+          `;
+                }).join('');
+            }
+
+            document.getElementById('resClientName').textContent = order.clientName || '';
+            document.getElementById('resClientCode').textContent = order.clientCode || '—';
+            document.getElementById('resClientDocLabel').textContent = order.docType === 'FACTURA' ? 'RUC' : 'DNI / Documento';
+            document.getElementById('resClientDoc').textContent = order.clientDoc || '—';
+            document.getElementById('resClientPhone').textContent = order.clientPhone || '—';
+            document.getElementById('resClientAddress').textContent = order.clientAddress || '—';
+
+            const notesRow = document.getElementById('resNotesRow');
+            if (order.clientNotes && String(order.clientNotes).trim()) {
+                notesRow.classList.remove('hidden');
+                document.getElementById('resClientNotes').textContent = order.clientNotes;
+            } else {
+                notesRow.classList.add('hidden');
+            }
+
+            const totalUnits = items.reduce((acc, it) => acc + Number(it.qty || 1), 0);
+            document.getElementById('resItemsCount').textContent = `${items.length} ítem(s) · ${totalUnits} und.`;
+
+            document.getElementById('resItemsList').innerHTML = items.map((it) => {
+                const qty = Number(it.qty || 1);
+                const unitPrice = Number(it.price || 0);
+                const lineTotal = Number(it.lineTotal ?? (qty * unitPrice));
+                const imgSrc = String(it.image || '').trim() || FALLBACK_LOGO;
+                const isFallback = !String(it.image || '').trim();
+
+                return `
+          <div class="py-3 flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(it.name || 'Producto')}"
+                class="w-12 h-12 rounded-lg object-contain bg-slate-50 border border-slate-200 p-1 shrink-0 ${isFallback ? 'grayscale opacity-30' : ''}"
+                onerror="this.onerror=null; this.src='${FALLBACK_LOGO}'; this.classList.add('grayscale','opacity-30');" />
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 truncate">${escapeHtml(it.name || it.id)}</p>
+                <p class="text-slate-500 mt-0.5">
+                  ${it.id ? `${escapeHtml(it.id)} · ` : ''}${qty} ${escapeHtml(it.unit || 'UNID.')} × ${formatPEN(unitPrice)}
+                </p>
+              </div>
+            </div>
+            <span class="font-extrabold text-corp-navy shrink-0">${formatPEN(lineTotal)}</span>
+          </div>
+        `;
+            }).join('');
+
+            document.getElementById('resSubtotal').textContent = formatPEN(subtotal);
+            document.getElementById('resIgv').textContent = formatPEN(igv);
+            document.getElementById('resTotalBottom').textContent = formatPEN(total);
+        }
+
+        async function fetchRealOrder(rawCode) {
+            const code = String(rawCode || '').trim().replace(/^#/, '');
+            if (!code) return;
+
+            if (activeAbortController) {
+                activeAbortController.abort();
+            }
+            const controller = new AbortController();
+            activeAbortController = controller;
+            const mySeq = ++searchSeq;
+            const startedAt = Date.now();
+
+            clearPaymentTimer();
+            document.getElementById('orderCodeInput').value = code;
+            document.getElementById('trackerResult').classList.add('hidden');
+            document.getElementById('trackerNotFound').classList.add('hidden');
+            setLoadingState(true);
+
+            try {
+                const res = await fetch(`/api/orders/${encodeURIComponent(code)}/track`, {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                const data = await res.json().catch(() => ({}));
+
+                await waitRemainingLoading(startedAt);
+                if (mySeq !== searchSeq) return;
+
+                if (res.status === 404 || !data.ok || !data.order) {
+                    showNotFound(
+                        'Pedido no encontrado',
+                        data.error || `No hay ningún pedido registrado con el código "${code}" en el sistema.`
+                    );
+                    return;
+                }
+
+                if (!res.ok) {
+                    showNotFound('No se pudo verificar el pedido', data.error || 'Error al consultar el servidor.');
+                    return;
+                }
+
+                renderOrder(data.order);
+            } catch (err) {
+                if (err?.name === 'AbortError') return;
+                await waitRemainingLoading(startedAt);
+                if (mySeq !== searchSeq) return;
+                showNotFound(
+                    'Sin conexión con el servidor',
+                    'No se pudo validar el pedido porque el servidor no responde. Inténtalo de nuevo.'
+                );
+            }
+        }
+
+        function handleSearchSubmit(e) {
+            e.preventDefault();
+            const code = document.getElementById('orderCodeInput').value.trim();
+            const url = new URL(window.location.href);
+            url.searchParams.set('codigo', code);
+            window.history.replaceState({}, '', url);
+            fetchRealOrder(code);
+        }
+
+        function copyOrderCode() {
+            if (!currentOrderCode || !navigator.clipboard?.writeText) return;
+            navigator.clipboard.writeText(currentOrderCode).then(() => {
+                Swal.fire({
+                    toast: true,
+                    position: 'bottom-end',
+                    showConfirmButton: false,
+                    timer: 1300,
+                    icon: 'success',
+                    title: 'Código copiado'
+                });
+            });
+        }
+
+        document.getElementById('footerYear').textContent = String(new Date().getFullYear());
+
+        window.addEventListener('pageshow', () => {
+            clearTrackingSearch();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            clearTrackingSearch();
+        });
+    </script>
+</body>
+
+</html>

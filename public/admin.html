@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Don Emy | Panel Administrativo</title>
+  <link rel="shortcut icon" href="/img/isotipo-donemy.webp" type="image/x-icon">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            corp: {
+              royal: '#1B3A8C',
+              deep: '#0F2357',
+              cobalt: '#2563EB',
+              sky: '#3B82F6',
+              gold: '#FACC15',
+              surface: '#F4F7FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.22);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+      }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-tab {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .card-lift {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px -10px rgba(27, 58, 140, 0.16);
+      border-color: rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-glow:hover {
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @media print {
+      @page {
+        margin: 10mm;
+        size: A4 portrait;
+      }
+
+      html,
+      body,
+      #comprobantePreviewModal,
+      #comprobantePreviewModal>div,
+      #voucherSheetContent {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        position: static !important;
+        display: block !important;
+        overflow: visible !important;
+        animation: none !important;
+      }
+
+      body>*:not(#comprobantePreviewModal),
+      #modalToolbar,
+      button,
+      .no-print,
+      .swal2-container {
+        display: none !important;
+        visibility: hidden !important;
+      }
+
+      #commercialPdfArea {
+        display: block !important;
+        visibility: visible !important;
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 0 !important;
+        padding: 16px !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+      }
+
+      #commercialPdfArea * {
+        visibility: visible !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-corp-surface text-slate-800 antialiased selection:bg-corp-cobalt/15 selection:text-corp-royal">
+
+  <!-- BLOQUEO POR PIN -->
+  <div id="authGate"
+    class="fixed inset-0 z-50 bg-gradient-to-br from-corp-deep via-corp-royal to-corp-cobalt flex items-center justify-center p-4">
+    <div
+      class="anim-enter bg-white/95 backdrop-blur rounded-3xl max-w-sm w-full p-7 shadow-2xl border border-white/40 space-y-6">
+      <div class="flex items-center justify-center py-1">
+        <img src="/img/logotipo_rojo.webp" alt="Store Don Emy" title="logo don Emy"
+          class="h-14 w-auto object-contain transition-transform duration-300 hover:scale-105"
+          onerror="this.style.display='none'; document.getElementById('pinLogoFallback').classList.remove('hidden');" />
+        <div id="pinLogoFallback"
+          class="hidden w-14 h-14 rounded-2xl bg-corp-royal text-corp-gold font-extrabold text-xl flex items-center justify-center mx-auto shadow-md">
+          DE</div>
+      </div>
+
+      <div class="space-y-3.5 text-left">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-corp-royal">PIN de acceso</label>
+        <input id="adminPinInput" type="password" placeholder="••••" onkeydown="if(event.key==='Enter') loginAdmin()"
+          class="w-full px-4 py-3 rounded-2xl border border-slate-300 bg-slate-50/70 text-center text-lg tracking-widest font-extrabold outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/15" />
+        <button type="button" onclick="loginAdmin()"
+          class="btn-glow w-full py-3 rounded-2xl bg-gradient-to-r from-corp-royal to-corp-cobalt hover:brightness-110 text-white font-extrabold text-sm transition-all cursor-pointer shadow-md inline-flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Ingresar al Panel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP ADMIN -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
+    <header
+      class="sticky top-0 z-30 bg-gradient-to-r from-corp-deep via-corp-royal to-corp-cobalt text-white border-b-4 border-corp-gold shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center">
+          <div
+            class="bg-white rounded-2xl px-3 py-1.5 flex items-center justify-center shadow-sm transition-transform duration-200 hover:scale-[1.02]">
+            <img src="/img/logotipo_rojo.webp" alt="Store Don Emy" class="h-8 sm:h-9 w-auto object-contain"
+              onerror="this.parentElement.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');" />
+          </div>
+          <div id="headerLogoFallback"
+            class="hidden w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center font-extrabold text-corp-gold text-sm">
+            DE
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <a href="index.html" target="_blank" title="Ver Catálogo"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition-all">
+            <i data-lucide="store" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Catálogo</span>
+          </a>
+          <button type="button" onclick="loadAdminData()" title="Actualizar datos"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold transition-all cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Actualizar</span>
+          </button>
+          <button type="button" onclick="lockAdmin()" title="Bloquear panel"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-red-600 border border-white/15 text-xs font-bold transition-all cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Bloquear</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+      <!-- KPIs EMPRESARIALES -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div
+          class="anim-enter card-lift bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-corp-royal to-corp-cobalt"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Ventas Totales</span>
+            <i data-lucide="wallet" class="w-4 h-4 text-corp-cobalt"></i>
+          </div>
+          <p id="kpiSales" class="text-xl sm:text-2xl font-extrabold text-corp-royal mt-1">S/ 0.00</p>
+        </div>
+        <div
+          class="anim-enter card-lift bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden"
+          style="animation-delay: 60ms;">
+          <div class="absolute top-0 left-0 w-full h-1 bg-amber-400"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">Pendientes / Proceso</span>
+            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <p id="kpiActive" class="text-xl sm:text-2xl font-extrabold text-corp-royal mt-1">0</p>
+        </div>
+        <div
+          class="anim-enter card-lift bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden"
+          style="animation-delay: 120ms;">
+          <div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">Entregados</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+          </div>
+          <p id="kpiDelivered" class="text-xl sm:text-2xl font-extrabold text-corp-royal mt-1">0</p>
+        </div>
+        <div
+          class="anim-enter card-lift bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm relative overflow-hidden"
+          style="animation-delay: 180ms;">
+          <div class="absolute top-0 left-0 w-full h-1 bg-corp-gold"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-corp-cobalt">Productos Activos</span>
+            <i data-lucide="package" class="w-4 h-4 text-corp-royal"></i>
+          </div>
+          <p id="kpiProducts" class="text-xl sm:text-2xl font-extrabold text-corp-royal mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑAS -->
+      <nav class="anim-enter flex flex-wrap gap-1.5 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm"
+        style="animation-delay: 150ms;">
+        <button type="button" data-tab="pedidos" onclick="switchTab('pedidos')" title="Pedidos y Estados"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-corp-royal to-corp-cobalt text-white shadow-sm transition-all cursor-pointer">
+          <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+          <span>Pedidos</span>
+        </button>
+        <button type="button" data-tab="productos" onclick="switchTab('productos')" title="Registrar Producto"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>Productos</span>
+        </button>
+        <button type="button" data-tab="clientes" onclick="switchTab('clientes')" title="Historial por Cliente"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span>Clientes</span>
+        </button>
+        <button type="button" data-tab="pdfs" onclick="switchTab('pdfs')" title="Lista de PDFs"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer">
+          <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i>
+          <span>PDFs</span>
+        </button>
+        <button type="button" data-tab="comprobantes" onclick="switchTab('comprobantes')" title="Boletas y Facturas"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer">
+          <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+          <span>Comprobantes</span>
+        </button>
+        <button type="button" data-tab="boletin" onclick="switchTab('boletin')" title="Boletín de Suscriptores"
+          class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+          <span>Boletín</span>
+        </button>
+      </nav>
+
+      <!-- TAB PEDIDOS -->
+      <section id="tab-pedidos"
+        class="tab-panel anim-tab bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-5 h-5 text-corp-cobalt"></i>
+              <span>Pedidos de Clientes</span>
+            </h2>
+            <p class="text-xs text-slate-500">Busca por <strong>cod-pedido</strong>, cliente o documento.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="orderSearchInput" type="text" oninput="renderOrdersTable()" placeholder="Buscar..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-xs sm:text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10 w-64 sm:w-72" />
+            <select id="orderStatusFilter" onchange="renderOrdersTable()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-corp-cobalt">
+              <option value="TODOS">Todos</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="EN PROCESO">En proceso</option>
+              <option value="ENTREGADO">Entregado</option>
+              <option value="CANCELADO">Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3">Cod-pedido</th>
+                <th class="py-2.5 px-3">Fecha</th>
+                <th class="py-2.5 px-3">Cliente</th>
+                <th class="py-2.5 px-3">Total</th>
+                <th class="py-2.5 px-3">Estado</th>
+                <th class="py-2.5 px-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB REGISTRAR / EDITAR PRODUCTO -->
+      <section id="tab-productos"
+        class="tab-panel anim-tab hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="productFormTitle" class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-corp-cobalt"></i>
+              <span>Registrar Producto</span>
+            </h2>
+            <p class="text-xs text-slate-500">Completa nombre, categoría, unidad, descripción y características
+              técnicas.</p>
+          </div>
+          <button id="cancelEditBtn" type="button" onclick="resetProductForm()"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            <span>Cancelar edición</span>
+          </button>
+        </div>
+
+        <datalist id="categorySuggestions"></datalist>
+
+        <datalist id="unitSuggestions">
+          <option value="UNID."></option>
+          <option value="PT"></option>
+          <option value="CAJA"></option>
+          <option value="PAR"></option>
+          <option value="PLANCHA"></option>
+          <option value="GALÓN"></option>
+          <option value="METRO"></option>
+          <option value="KG"></option>
+        </datalist>
+
+        <form id="productForm" class="grid md:grid-cols-12 gap-3.5">
+          <input id="editingProductId" type="hidden" value="" />
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Código *</label>
+            <input id="pCode" type="text" required placeholder="Ej. FER-102 o CAR-205"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nombre *</label>
+            <input id="pName" type="text" required placeholder="Ej. Bisagra Cazoleta 35mm o Mueble Melamina"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Precio (S/) *</label>
+            <input id="pPrice" type="number" step="0.01" min="0.10" required placeholder="0.00"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Precio Ant.</label>
+            <input id="pOldPrice" type="number" step="0.01" min="0" placeholder="0.00"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Stock *</label>
+            <input id="pStock" type="number" min="0" step="1" value="0" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Unidad</label>
+            <input id="pUnit" type="text" list="unitSuggestions" value="UNID."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Categoría *</label>
+            <input id="pCategory" type="text" list="categorySuggestions" required
+              placeholder="Ej. Ferretería General, Herrajes..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Marca</label>
+            <input id="pBrand" type="text" placeholder="Ej. Truper, Stanley"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Etiqueta</label>
+            <input id="pBadge" type="text" value="Nuevo"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Fin de oferta (opcional)</label>
+            <input id="pOfferEndsAt" type="datetime-local"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          </div>
+
+          <div class="md:col-span-9 space-y-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Subir imagen local (PC / Celular)</label>
+              <input id="pImageFile" type="file" accept="image/*"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-corp-royal file:text-white hover:file:bg-corp-cobalt cursor-pointer" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">O URL de Imagen</label>
+              <input id="pImage" type="url" oninput="onImageUrlInput()" placeholder="https://..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+            </div>
+          </div>
+
+          <div class="md:col-span-3 flex items-end">
+            <div
+              class="w-full h-16 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden px-2">
+              <img id="pImagePreview" src="/img/logotipo_rojo.webp" alt="Vista previa"
+                class="max-h-14 w-auto object-contain opacity-25 transition-opacity" />
+            </div>
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Descripción</label>
+            <textarea id="pDescription" rows="2"
+              placeholder="Uso recomendado, material principal o detalles del producto..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10"></textarea>
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Especificaciones (separadas por coma)</label>
+            <textarea id="pSpecs" rows="2" placeholder="Ej. Acero templado, 18 mm espesor, Cierre suave"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10"></textarea>
+          </div>
+
+          <div class="md:col-span-12 flex justify-end gap-2">
+            <button id="productSubmitBtn" type="submit"
+              class="btn-glow inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-corp-royal to-corp-cobalt hover:brightness-110 text-white font-extrabold text-xs sm:text-sm transition-all cursor-pointer shadow-md">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Publicar Producto</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-corp-royal flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-corp-cobalt"></i>
+              <span>Productos Registrados</span>
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <input id="productSearchInput" type="text" oninput="renderAdminProducts()"
+                placeholder="Buscar código, nombre o marca..."
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-50/60 text-xs outline-none focus:bg-white focus:border-corp-cobalt w-56" />
+              <select id="productCategoryFilter" onchange="renderAdminProducts()"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-corp-cobalt">
+                <option value="TODAS">Todas las categorías</option>
+              </select>
+            </div>
+          </div>
+          <div id="adminProductsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB CLIENTES -->
+      <section id="tab-clientes"
+        class="tab-panel anim-tab hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+            <i data-lucide="users" class="w-5 h-5 text-corp-cobalt"></i>
+            <span>Historial por Cliente</span>
+          </h2>
+          <input id="clientSearchInput" type="text" oninput="renderClientsHistory()"
+            placeholder="Buscar cliente o DNI/RUC..."
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-xs sm:text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10 w-64" />
+        </div>
+        <div id="clientsHistoryContainer" class="grid md:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- TAB PDFS -->
+      <section id="tab-pdfs"
+        class="tab-panel anim-tab hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+            <i data-lucide="file-check-2" class="w-5 h-5 text-corp-cobalt"></i>
+            <span>PDFs Generados</span>
+          </h2>
+          <input id="pdfSearchInput" type="text" oninput="renderPdfRegistry()" placeholder="Buscar por cod-pedido..."
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/60 text-xs sm:text-sm outline-none transition-all focus:bg-white focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10 w-64 sm:w-72" />
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/90 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3">cod-pedido</th>
+                <th class="py-2.5 px-3">Cód. Cliente</th>
+                <th class="py-2.5 px-3">Cliente</th>
+                <th class="py-2.5 px-3">Documento</th>
+                <th class="py-2.5 px-3">Fecha</th>
+                <th class="py-2.5 px-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="pdfRegistryBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB BOLETAS Y FACTURAS -->
+      <section id="tab-comprobantes"
+        class="tab-panel anim-tab hidden bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+            <i data-lucide="receipt" class="w-5 h-5 text-corp-cobalt"></i>
+            <span>Boletas y Facturas</span>
+          </h2>
+          <select id="docFilterSelect" onchange="renderVouchersList()"
+            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:border-corp-cobalt">
+            <option value="TODOS">Todos</option>
+            <option value="BOLETA">Boletas</option>
+            <option value="FACTURA">Facturas</option>
+          </select>
+        </div>
+        <div id="vouchersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <!-- TAB BOLETÍN -->
+      <section id="tab-boletin" class="tab-panel anim-tab hidden space-y-4">
+        <div
+          class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-corp-royal flex items-center gap-2">
+              <i data-lucide="mail" class="w-5 h-5 text-corp-cobalt"></i>
+              <span>Boletín</span>
+            </h2>
+            <p class="text-xs text-slate-500">Suscriptores: <strong id="newsletterTotalCount"
+                class="text-corp-cobalt">0</strong> · Copiado individual o lista</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadNewsletterSubscribers(sessionPin)" title="Actualizar lista"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Actualizar</span>
+            </button>
+            <button type="button" onclick="copyAllNewsletterEmails()" title="Copiar todos los correos"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-corp-royal hover:bg-corp-cobalt text-white text-xs font-extrabold cursor-pointer">
+              <i data-lucide="copy-check" class="w-3.5 h-3.5"></i>
+              <span>Copiar todos</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 overflow-x-auto shadow-sm">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-corp-royal text-white text-xs">
+                <th class="py-2.5 px-3 w-8">
+                  <input type="checkbox" checked onchange="toggleAllNewsletterChecks(this)"
+                    class="rounded cursor-pointer" title="Seleccionar todos" />
+                </th>
+                <th class="py-2.5 px-3">Correo</th>
+                <th class="py-2.5 px-3">Fecha</th>
+                <th class="py-2.5 px-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="newsletterTableBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="4" class="py-5 text-center text-slate-400 text-xs">Aún no hay correos registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-corp-royal flex items-center gap-1.5">
+              <i data-lucide="send" class="w-4 h-4 text-corp-cobalt"></i>
+              <span>Envío individual automático</span>
+            </h3>
+            <p class="text-xs text-slate-500">Cada suscriptor seleccionado recibe su correo por separado.</p>
+          </div>
+          <input id="newsletterSubject" type="text" placeholder="Asunto (ej. Ofertas de la semana en Don Emy)"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10" />
+          <textarea id="newsletterMessage" rows="3" placeholder="Escribe el mensaje, promociones o novedades..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-corp-cobalt focus:ring-4 focus:ring-corp-cobalt/10"></textarea>
+          <div class="flex justify-end">
+            <button type="button" onclick="sendNewsletterCampaign()"
+              class="btn-glow inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-corp-royal to-corp-cobalt hover:brightness-110 text-white text-xs font-extrabold cursor-pointer shadow-md">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Enviar</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+      © <span id="adminFooterYear">2026</span>DON EMY· <strong class="text-corp-royal">Creado por Bitsyne Corp.</strong>
+    </footer>
+  </div>
+
+  <!-- MODAL COMPROBANTE ESTILO DOCUMENTO COMERCIAL -->
+  <div id="comprobantePreviewModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-[2px] p-4 overflow-y-auto">
+    <div
+      class="anim-enter bg-white rounded-2xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl space-y-4 my-auto border border-slate-200">
+      <div id="modalToolbar" class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <h3 class="text-sm font-extrabold text-corp-royal flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4 text-corp-cobalt"></i>
+          <span>Comprobante / Control</span>
+        </h3>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="window.print()" title="Imprimir"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition-colors cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Imprimir</span>
+          </button>
+          <button id="btnDownloadCurrentPdf" type="button" title="Descargar PDF"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-corp-royal hover:bg-corp-cobalt text-white text-xs font-extrabold transition-colors cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>PDF</span>
+          </button>
+          <button id="btnShareCurrentWa" type="button" title="Enviar por WhatsApp"
+            class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors cursor-pointer">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span>WhatsApp</span>
+          </button>
+          <button type="button" onclick="closeVoucherModal()" title="Cerrar"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            <span></span>
+          </button>
+        </div>
+      </div>
+      <div id="voucherSheetContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const COMPANY = {
+      name: 'DON EMY',
+      sub: 'FERRETERÍA Y HOGAR',
+      address: 'HUANCHILCA SN - CHILLIA - PATAZ',
+      phone: '+51 954 176 016',
+      email: 'tiendadonemy@gmail.com',
+      ruc: '10725758664',
+      bankInfo: 'MONEDA PEN · CONSULTAS: +51 954 176 016'
+    };
+
+    const DEFAULT_CATEGORIES = [
+      'Ferretería General',
+      'Maderas y Tableros',
+      'Herrajes y Tornillería',
+      'Herramientas Eléctricas',
+      'Acabados y Pinturas',
+      'Medición y Corte'
+    ];
+
+    const FALLBACK_LOGO = '/img/logotipo_rojo.webp';
+
+    function isDefaultLogo(url = '') {
+      const clean = String(url || '').trim();
+      return !clean || clean === FALLBACK_LOGO;
+    }
+
+    document.getElementById('adminFooterYear').textContent = new Date().getFullYear();
+
+    let sessionPin = '';
+    let orders = [];
+    let pdfLogs = [];
+    let products = [];
+    let newsletterList = [];
+    let selectedProductImageData = '';
+
+    function escapeHtml(value = '') {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsStr(value = '') {
+      return String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function getProductStock(p = {}) {
+      const raw = p.stock ?? p.cantidad ?? 0;
+      const num = Number(raw);
+      return Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+    }
+
+    function ic(name, cls = 'w-3.5 h-3.5 inline-block shrink-0') {
+      return `<i data-lucide="${name}" class="${cls}"></i>`;
+    }
+
+    function formatPEN(n) {
+      return Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function numberToSpanishSoles(amount) {
+      const num = Math.max(0, Number(amount || 0));
+      const entero = Math.floor(num);
+      const centavos = String(Math.round((num - entero) * 100)).padStart(2, '0');
+      return `SON: ${entero.toLocaleString('es-PE')} Y ${centavos}/100 SOLES`;
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'ENTREGADO') return 'border-emerald-300 bg-emerald-50 text-emerald-800';
+      if (status === 'EN PROCESO') return 'border-sky-300 bg-sky-50 text-sky-800';
+      if (status === 'CANCELADO') return 'border-red-300 bg-red-50 text-red-800';
+      return 'border-amber-300 bg-amber-50 text-amber-800';
+    }
+
+    function parseSpecsInput(raw = '') {
+      return String(raw || '')
+        .split(/[\n,;|]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncCategoryControls() {
+      const uniqueCats = Array.from(new Set([
+        ...DEFAULT_CATEGORIES,
+        ...products.map((p) => String(p.category || '').trim()).filter(Boolean)
+      ])).sort((a, b) => a.localeCompare(b, 'es'));
+
+      const datalist = document.getElementById('categorySuggestions');
+      if (datalist) {
+        datalist.innerHTML = uniqueCats.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+
+      const filterSelect = document.getElementById('productCategoryFilter');
+      if (filterSelect) {
+        const current = filterSelect.value || 'TODAS';
+        filterSelect.innerHTML = `<option value="TODAS">Todas las categorías</option>` +
+          uniqueCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (uniqueCats.includes(current)) filterSelect.value = current;
+      }
+    }
+
+    function onImageUrlInput() {
+      selectedProductImageData = '';
+      const fileInput = document.getElementById('pImageFile');
+      if (fileInput) fileInput.value = '';
+      updateImagePreview();
+    }
+
+    function updateImagePreview() {
+      const input = document.getElementById('pImage');
+      const img = document.getElementById('pImagePreview');
+      if (!img) return;
+
+      if (selectedProductImageData) {
+        img.onerror = null;
+        img.className = 'max-h-14 w-auto object-contain opacity-100 transition-opacity';
+        img.src = selectedProductImageData;
+        return;
+      }
+
+      const url = (input?.value || '').trim();
+
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = FALLBACK_LOGO;
+        img.className = 'max-h-14 w-auto object-contain opacity-25 transition-opacity';
+      };
+
+      if (!url) {
+        img.onerror = null;
+        img.src = FALLBACK_LOGO;
+        img.className = 'max-h-14 w-auto object-contain opacity-25 transition-opacity';
+        return;
+      }
+
+      img.className = 'max-h-14 w-auto object-contain opacity-100 transition-opacity';
+      img.src = url;
+    }
+
+    document.getElementById('pImageFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        selectedProductImageData = '';
+        updateImagePreview();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedProductImageData = String(reader.result || '');
+        const urlInput = document.getElementById('pImage');
+        if (urlInput) urlInput.value = '';
+        updateImagePreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function loginAdmin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) return;
+      sessionPin = pin;
+      const ok = await loadAdminData();
+      if (ok) {
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('adminApp').classList.remove('hidden');
+        refreshIcons();
+      } else {
+        sessionPin = '';
+        Swal.fire({ icon: 'error', title: 'PIN incorrecto', confirmButtonColor: '#2563EB' });
+      }
+    }
+
+    function lockAdmin() {
+      sessionPin = '';
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('adminApp').classList.add('hidden');
+      document.getElementById('authGate').classList.remove('hidden');
+    }
+
+    async function loadAdminData() {
+      try {
+        const [ordRes, prodRes] = await Promise.all([
+          fetch('/api/orders', { headers: { 'x-admin-pin': sessionPin } }),
+          fetch('/api/products')
+        ]);
+        if (ordRes.status === 401) return false;
+        const ordData = await ordRes.json();
+        const prodData = await prodRes.json();
+        orders = ordData.orders || [];
+        pdfLogs = ordData.pdfLogs || [];
+        products = prodData.products || [];
+        await loadNewsletterSubscribers(sessionPin);
+        renderAll();
+        return true;
+      } catch (e) {
+        console.error(e);
+        return false;
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tab}`);
+      if (!activePanel) return;
+      activePanel.classList.remove('hidden');
+      activePanel.classList.remove('anim-tab');
+      void activePanel.offsetWidth;
+      activePanel.classList.add('anim-tab');
+
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.className = b.dataset.tab === tab
+          ? 'tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-corp-royal to-corp-cobalt text-white shadow-sm transition-all cursor-pointer'
+          : 'tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-corp-surface hover:text-corp-royal transition-all cursor-pointer';
+      });
+      refreshIcons();
+    }
+
+    function renderAll() {
+      const sales = orders
+        .filter((o) => o.status !== 'CANCELADO')
+        .reduce((a, b) => a + Number(b.total || 0), 0);
+      document.getElementById('kpiSales').textContent = 'S/ ' + formatPEN(sales);
+      document.getElementById('kpiActive').textContent = orders.filter((o) => o.status === 'PENDIENTE' || o.status === 'EN PROCESO').length;
+      document.getElementById('kpiDelivered').textContent = orders.filter((o) => o.status === 'ENTREGADO').length;
+      document.getElementById('kpiProducts').textContent = products.length;
+
+      syncCategoryControls();
+      renderOrdersTable();
+      renderAdminProducts();
+      renderClientsHistory();
+      renderPdfRegistry();
+      renderVouchersList();
+      refreshIcons();
+    }
+
+    function renderOrdersTable() {
+      const q = (document.getElementById('orderSearchInput')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('orderStatusFilter')?.value || 'TODOS';
+      const tbody = document.getElementById('ordersTableBody');
+
+      const list = orders.filter((o) => {
+        const okSt = st === 'TODOS' || o.status === st;
+        const okQ = !q ||
+          String(o.orderCode).toLowerCase().includes(q) ||
+          String(o.clientName).toLowerCase().includes(q) ||
+          String(o.clientDoc).toLowerCase().includes(q);
+        return okSt && okQ;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-7 text-center text-slate-400 text-xs">Sin pedidos registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((o) => `
+        <tr class="hover:bg-corp-surface/60 transition-colors">
+          <td class="py-2.5 px-3 font-extrabold text-corp-cobalt text-xs whitespace-nowrap">${escapeHtml(o.orderCode)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(o.date)}</td>
+          <td class="py-2.5 px-3 text-xs">
+            <p class="font-bold text-corp-royal">${escapeHtml(o.clientName)}</p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(o.docType)}: ${escapeHtml(o.clientDoc)}</p>
+          </td>
+          <td class="py-2.5 px-3 font-extrabold text-corp-royal text-xs whitespace-nowrap">S/ ${formatPEN(o.total)}</td>
+          <td class="py-2.5 px-3">
+            <select onchange="changeOrderStatus('${escapeJsStr(o.orderCode)}', this.value)" class="text-[11px] font-extrabold rounded-lg border px-2 py-1 outline-none cursor-pointer transition-colors ${statusBadgeClass(o.status)}">
+              <option value="PENDIENTE" ${o.status === 'PENDIENTE' ? 'selected' : ''}>PENDIENTE</option>
+              <option value="EN PROCESO" ${o.status === 'EN PROCESO' ? 'selected' : ''}>EN PROCESO</option>
+              <option value="ENTREGADO" ${o.status === 'ENTREGADO' ? 'selected' : ''}>ENTREGADO</option>
+              <option value="CANCELADO" ${o.status === 'CANCELADO' ? 'selected' : ''}>CANCELADO</option>
+            </select>
+          </td>
+          <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="openVoucher('${escapeJsStr(o.orderCode)}')" title="Ver / PDF"
+              class="p-1.5 rounded-lg bg-corp-royal hover:bg-corp-cobalt text-white transition-colors cursor-pointer">
+              ${ic('file-text')}
+            </button>
+            <button type="button" onclick="deleteOrderProtected('${escapeJsStr(o.orderCode)}')" title="Eliminar pedido"
+              class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors cursor-pointer">
+              ${ic('trash-2')}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      refreshIcons();
+    }
+
+    async function changeOrderStatus(orderCode, status) {
+      const resp = await fetch(`/api/orders/${encodeURIComponent(orderCode)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionPin },
+        body: JSON.stringify({ status })
+      });
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        Swal.fire({ icon: 'error', title: 'No actualizado', text: errData.error || 'Error al actualizar estado', confirmButtonColor: '#2563EB' });
+        await loadAdminData();
+        return;
+      }
+      await loadAdminData();
+    }
+
+    async function deleteOrderProtected(orderCode) {
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: 'Eliminación manual protegida',
+        html: `Escribe exactamente <b>${escapeHtml(orderCode)}</b> para eliminar este registro:`,
+        input: 'text',
+        showCancelButton: true,
+        confirmButtonColor: '#DC2626'
+      });
+      if (!res.isConfirmed) return;
+      const apiRes = await fetch(`/api/orders/${encodeURIComponent(orderCode)}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionPin },
+        body: JSON.stringify({ confirmCode: (res.value || '').trim() })
+      });
+      const data = await apiRes.json();
+      if (!apiRes.ok) {
+        Swal.fire({ icon: 'error', title: 'No eliminado', text: data.error, confirmButtonColor: '#2563EB' });
+        return;
+      }
+      await loadAdminData();
+      Swal.fire({ icon: 'success', title: 'Eliminado manualmente', confirmButtonColor: '#1B3A8C' });
+    }
+
+    function editProduct(productId) {
+      const p = products.find((item) => String(item.id) === String(productId));
+      if (!p) return;
+
+      selectedProductImageData = '';
+      const fileInput = document.getElementById('pImageFile');
+      if (fileInput) fileInput.value = '';
+
+      document.getElementById('editingProductId').value = p.id;
+      document.getElementById('pCode').value = p.id || p.code || '';
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pPrice').value = Number(p.price || 0);
+      document.getElementById('pOldPrice').value = Number(p.oldPrice || 0) > 0 ? Number(p.oldPrice) : '';
+      document.getElementById('pStock').value = getProductStock(p);
+      document.getElementById('pUnit').value = p.unit || 'UNID.';
+      document.getElementById('pCategory').value = p.category || '';
+      document.getElementById('pBrand').value = p.brand || '';
+      document.getElementById('pBadge').value = p.badge || 'Nuevo';
+      document.getElementById('pImage').value = isDefaultLogo(p.image) ? '' : p.image;
+      document.getElementById('pDescription').value = p.description || '';
+      document.getElementById('pSpecs').value = Array.isArray(p.specs) ? p.specs.join(', ') : (p.specs || '');
+
+      updateImagePreview();
+
+      document.getElementById('productFormTitle').innerHTML = `${ic('pencil', 'w-5 h-5 text-corp-cobalt')}<span>Editar Producto (${escapeHtml(p.id)})</span>`;
+      document.getElementById('productSubmitBtn').innerHTML = `${ic('save', 'w-4 h-4')}<span>Guardar cambios</span>`;
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      switchTab('productos');
+      document.getElementById('productForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      refreshIcons();
+    }
+
+    function resetProductForm() {
+      document.getElementById('productForm').reset();
+      document.getElementById('editingProductId').value = '';
+      document.getElementById('pStock').value = 0;
+      document.getElementById('pUnit').value = 'UNID.';
+      document.getElementById('pBadge').value = 'Nuevo';
+      selectedProductImageData = '';
+      const fileInput = document.getElementById('pImageFile');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('productFormTitle').innerHTML = `${ic('plus-circle', 'w-5 h-5 text-corp-cobalt')}<span>Registrar Producto</span>`;
+      document.getElementById('productSubmitBtn').innerHTML = `${ic('upload', 'w-4 h-4')}<span>Publicar Producto</span>`;
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      updateImagePreview();
+      refreshIcons();
+    }
+
+    async function deleteProduct(productId) {
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: '¿Eliminar producto?',
+        html: `Se quitará <b>${escapeHtml(productId)}</b> del catálogo.`,
+        showCancelButton: true,
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#DC2626'
+      });
+      if (!res.isConfirmed) return;
+
+      const apiRes = await fetch(`/api/products/${encodeURIComponent(productId)}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pin': sessionPin }
+      });
+      const data = await apiRes.json().catch(() => ({}));
+      if (!apiRes.ok) {
+        Swal.fire({ icon: 'error', title: 'No eliminado', text: data.error || 'No se pudo eliminar el producto.', confirmButtonColor: '#2563EB' });
+        return;
+      }
+
+      if (document.getElementById('editingProductId').value === String(productId)) {
+        resetProductForm();
+      }
+      await loadAdminData();
+      Swal.fire({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 1600, icon: 'success', title: 'Producto eliminado' });
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editingId = document.getElementById('editingProductId').value.trim();
+      const oldPriceRaw = Number(document.getElementById('pOldPrice').value || 0);
+      const specs = parseSpecsInput(document.getElementById('pSpecs').value);
+      const description = document.getElementById('pDescription').value.trim();
+      const rawOfferEndsAt = document.getElementById('pOfferEndsAt')?.value || '';
+      const offerEndsAt = rawOfferEndsAt ? new Date(rawOfferEndsAt).toISOString() : null;
+      const stockValue = Math.max(0, parseInt(document.getElementById('pStock').value || '0', 10) || 0);
+      const imagePayload = selectedProductImageData || document.getElementById('pImage').value.trim();
+
+      const body = {
+        code: document.getElementById('pCode').value.trim(),
+        name: document.getElementById('pName').value.trim(),
+        price: Number(document.getElementById('pPrice').value),
+        oldPrice: oldPriceRaw > 0 ? oldPriceRaw : 0,
+        offerEndsAt,
+        unit: document.getElementById('pUnit').value.trim() || 'UNID.',
+        category: document.getElementById('pCategory').value.trim(),
+        stock: stockValue,
+        brand: document.getElementById('pBrand').value.trim(),
+        description,
+        specs,
+        image: imagePayload,
+        badge: document.getElementById('pBadge').value.trim() || 'Nuevo'
+      };
+
+      const url = editingId ? `/api/products/${encodeURIComponent(editingId)}` : '/api/products';
+      const method = editingId ? 'PUT' : 'POST';
+
+      const resp = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionPin },
+        body: JSON.stringify(body)
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        Swal.fire({ icon: 'error', title: 'Error', text: data.error || 'No se pudo guardar el producto.', confirmButtonColor: '#2563EB' });
+        return;
+      }
+
+      resetProductForm();
+      await loadAdminData();
+      Swal.fire({
+        icon: 'success',
+        title: editingId ? 'Producto actualizado' : 'Producto publicado en catálogo',
+        confirmButtonColor: '#1B3A8C'
+      });
+    });
+
+    function renderAdminProducts() {
+      const q = (document.getElementById('productSearchInput')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('productCategoryFilter')?.value || 'TODAS';
+
+      const filtered = products.filter((p) => {
+        const okCat = cat === 'TODAS' || String(p.category || '').trim() === cat;
+        const okQ = !q ||
+          String(p.id || '').toLowerCase().includes(q) ||
+          String(p.name || '').toLowerCase().includes(q) ||
+          String(p.brand || '').toLowerCase().includes(q) ||
+          String(p.category || '').toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      const container = document.getElementById('adminProductsList');
+      if (!filtered.length) {
+        container.innerHTML = `<p class="col-span-full py-6 text-center text-slate-400 text-xs">No se encontraron productos.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((p) => {
+        const specsArr = Array.isArray(p.specs) ? p.specs : parseSpecsInput(p.specs);
+        const specsBadges = specsArr.slice(0, 4).map((s) =>
+          `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">${escapeHtml(s)}</span>`
+        ).join('');
+        const stockQty = getProductStock(p);
+        const stockBadge = stockQty > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">Stock: ${stockQty}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold">Agotado (0)</span>`;
+        const hasImg = !isDefaultLogo(p.image);
+        const imgSrc = hasImg ? escapeHtml(p.image) : FALLBACK_LOGO;
+        const imgCls = hasImg
+          ? 'h-full w-full object-contain opacity-100 transition-opacity'
+          : 'h-full w-auto object-contain opacity-25 transition-opacity';
+
+        return `
+          <div class="card-lift border border-slate-200 rounded-2xl p-3 bg-slate-50/70 text-xs space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="h-24 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center p-2 overflow-hidden">
+                <img src="${imgSrc}" alt="${escapeHtml(p.name)}" class="${imgCls}"
+                  onerror="this.onerror=null; this.src='${FALLBACK_LOGO}'; this.className='h-full w-auto object-contain opacity-25 transition-opacity';" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-corp-cobalt">${escapeHtml(p.id)}</span>
+                <span class="text-slate-500 font-semibold truncate">${escapeHtml(p.category || 'General')}</span>
+              </div>
+              <p class="font-bold text-corp-royal text-sm leading-snug">${escapeHtml(p.name)}</p>
+              ${p.brand ? `<p class="text-[11px] text-slate-500">${ic('tag', 'w-3 h-3 mr-1')}<strong>${escapeHtml(p.brand)}</strong></p>` : ''}
+              ${p.description ? `<p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
+              ${specsBadges ? `<div class="flex flex-wrap gap-1 pt-0.5">${specsBadges}</div>` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="font-extrabold text-slate-800">
+                  S/ ${formatPEN(p.price)} <span class="font-semibold text-slate-500">(${escapeHtml(p.unit || 'UNID.')})</span>
+                  ${Number(p.oldPrice) > Number(p.price) ? `<span class="ml-1 line-through text-slate-400 font-normal">S/ ${formatPEN(p.oldPrice)}</span>` : ''}
+                </p>
+                <div>${stockBadge}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="editProduct('${escapeJsStr(p.id)}')" title="Editar producto"
+                  class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-corp-cobalt border border-blue-200 transition-colors cursor-pointer">
+                  ${ic('pencil')}
+                </button>
+                <button type="button" onclick="deleteProduct('${escapeJsStr(p.id)}')" title="Eliminar producto"
+                  class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-colors cursor-pointer">
+                  ${ic('trash-2')}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function renderClientsHistory() {
+      const q = (document.getElementById('clientSearchInput')?.value || '').toLowerCase().trim();
+      const map = {};
+      orders.forEach((o) => {
+        const k = `${o.clientDoc}_${o.clientName}`;
+        if (!map[k]) map[k] = { clientCode: o.clientCode, doc: o.clientDoc, name: o.clientName, orders: [], spent: 0 };
+        map[k].orders.push(o);
+        if (o.status !== 'CANCELADO') map[k].spent += Number(o.total || 0);
+      });
+      const list = Object.values(map).filter((c) =>
+        !q || c.name.toLowerCase().includes(q) || c.doc.toLowerCase().includes(q)
+      );
+      document.getElementById('clientsHistoryContainer').innerHTML = list.length ? list.map((c) => `
+        <div class="card-lift border border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 space-y-2 text-xs">
+          <div class="flex justify-between items-start gap-2 border-b border-slate-200 pb-2">
+            <div>
+              <span class="font-bold text-corp-cobalt">${escapeHtml(c.clientCode)}</span>
+              <h3 class="font-extrabold text-corp-royal text-sm">${escapeHtml(c.name)}</h3>
+            </div>
+            <strong class="text-corp-royal whitespace-nowrap">S/ ${formatPEN(c.spent)}</strong>
+          </div>
+          ${c.orders.map((o) => `
+            <div class="flex justify-between items-center bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80">
+              <span><strong>${escapeHtml(o.orderCode)}</strong> · ${escapeHtml(o.date)}</span>
+              <strong>S/ ${formatPEN(o.total)}</strong>
+            </div>
+          `).join('')}
+        </div>
+      `).join('') : `<p class="text-slate-400 text-xs">Sin historial de clientes.</p>`;
+    }
+
+    function renderPdfRegistry() {
+      const q = (document.getElementById('pdfSearchInput')?.value || '').toLowerCase().trim();
+      const filtered = pdfLogs.filter((p) => !q || String(p.orderCode).toLowerCase().includes(q) || String(p.clientName).toLowerCase().includes(q));
+      document.getElementById('pdfRegistryBody').innerHTML = filtered.length ? filtered.map((p) => `
+        <tr class="hover:bg-corp-surface/60 transition-colors text-xs">
+          <td class="py-2.5 px-3 font-extrabold text-corp-cobalt whitespace-nowrap">${escapeHtml(p.orderCode)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(p.clientCode)}</td>
+          <td class="py-2.5 px-3 font-bold">${escapeHtml(p.clientName)}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(p.docType)} ${escapeHtml(p.voucherNumber)}</td>
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(p.generatedAt)}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="openVoucher('${escapeJsStr(p.orderCode)}')" title="Abrir comprobante"
+              class="p-1.5 rounded-lg bg-corp-royal hover:bg-corp-cobalt text-white transition-colors cursor-pointer">
+              ${ic('external-link')}
+            </button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="6" class="py-7 text-center text-slate-400 text-xs">Sin PDFs registrados.</td></tr>`;
+      refreshIcons();
+    }
+
+    function renderVouchersList() {
+      const f = document.getElementById('docFilterSelect')?.value || 'TODOS';
+      const list = orders.filter((o) => f === 'TODOS' || o.docType === f);
+      document.getElementById('vouchersGrid').innerHTML = list.length ? list.map((o) => `
+        <div class="card-lift border border-slate-200 rounded-2xl p-3.5 bg-white shadow-sm space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-corp-cobalt">${escapeHtml(o.orderCode)}</span>
+            <span class="font-bold text-slate-600">${escapeHtml(o.docType)}</span>
+          </div>
+          <p class="font-extrabold text-corp-royal text-sm">${escapeHtml(o.clientName)}</p>
+          <p class="text-slate-500">${escapeHtml(o.date)}</p>
+          <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+            <strong class="text-sm text-corp-royal">S/ ${formatPEN(o.total)}</strong>
+            <button type="button" onclick="openVoucher('${escapeJsStr(o.orderCode)}')" title="Ver / PDF"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-corp-royal hover:bg-corp-cobalt text-white font-bold transition-colors cursor-pointer">
+              ${ic('file-text')} <span>PDF</span>
+            </button>
+          </div>
+        </div>
+      `).join('') : `<p class="text-slate-400 text-xs">Sin comprobantes.</p>`;
+      refreshIcons();
+    }
+
+    function buildCommercialSheet(ord) {
+      const isFac = ord.docType === 'FACTURA';
+      const serie = isFac ? 'F001' : 'B001';
+      const num = String(ord.orderCode || '0000').split('-').pop().padStart(6, '0');
+      const rowsHtml = (ord.items || []).map((it, idx) => {
+        const imp = Number(it.lineTotal ?? it.price * it.qty);
+        const valTot = imp / 1.18;
+        const igvLine = imp - valTot;
+        const pUnit = Number(it.price || 0);
+        const vUnit = pUnit / 1.18;
+        const detailLine = [
+          it.description ? it.description : '',
+          Array.isArray(it.specs) && it.specs.length ? `Carac.: ${it.specs.join(', ')}` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <tr class="border-b border-slate-300 text-[10px]">
+            <td class="py-1.5 px-1.5 text-center">${idx + 1}</td>
+            <td class="py-1.5 px-1.5 font-bold">${escapeHtml(it.id)}</td>
+            <td class="py-1.5 px-1.5">
+              <div class="font-semibold">${escapeHtml(it.name)}</div>
+              ${detailLine ? `<div class="text-[9px] text-slate-500">${escapeHtml(detailLine)}</div>` : ''}
+            </td>
+            <td class="py-1.5 px-1.5 text-right">${Number(it.qty).toFixed(2)}</td>
+            <td class="py-1.5 px-1.5 text-center">${escapeHtml(it.unit || 'UNID.')}</td>
+            <td class="py-1.5 px-1.5 text-right">${formatPEN(vUnit)}</td>
+            <td class="py-1.5 px-1.5 text-right">${formatPEN(pUnit)}</td>
+            <td class="py-1.5 px-1.5 text-right">${formatPEN(valTot)}</td>
+            <td class="py-1.5 px-1.5 text-right">${formatPEN(igvLine)}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold">${formatPEN(imp)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div id="commercialPdfArea" class="bg-white text-slate-900 border border-slate-300 rounded-xl p-5 space-y-4 text-xs">
+          <div class="grid grid-cols-12 gap-3 items-start border-b-2 border-corp-royal pb-3">
+            <div class="col-span-8 space-y-1">
+              <img src="${FALLBACK_LOGO}" alt="${COMPANY.name}"
+                class="h-20 w-auto object-contain"
+                onerror="this.style.display='none'; document.getElementById('pdfFallbackTitle').classList.remove('hidden');" />
+              <p id="pdfFallbackTitle" class="hidden text-lg font-extrabold tracking-tight text-corp-royal">${COMPANY.name}</p>
+              <p class="text-[10px] font-bold text-slate-700">${COMPANY.sub}</p>
+              <p class="text-[10px] text-slate-600">${COMPANY.address}</p>
+              <p class="text-[10px] text-slate-600">TELÉFONOS: ${COMPANY.phone} · Email: ${COMPANY.email}</p>
+            </div>
+            <div class="col-span-4 border-2 border-slate-800 rounded-lg p-2.5 text-center">
+              <p class="text-xs font-extrabold">RUC ${COMPANY.ruc}</p>
+              <p class="text-[11px] font-extrabold uppercase mt-1 bg-slate-100 py-0.5 rounded">${isFac ? 'FACTURA' : 'BOLETA'} DE CONTROL</p>
+              <p class="text-sm font-extrabold mt-1 text-corp-royal">${serie}-${num}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2 text-[11px] bg-slate-50 p-3 border border-slate-200 rounded-lg">
+            <div class="col-span-7 space-y-1">
+              <p><strong>${isFac ? 'RUC' : 'RUC/DNI'}:</strong> ${escapeHtml(ord.clientDoc)}</p>
+              <p><strong>CLIENTE:</strong> ${escapeHtml(ord.clientName)}</p>
+              <p><strong>DIRECCIÓN:</strong> ${escapeHtml(ord.clientAddress)}</p>
+            </div>
+            <div class="col-span-5 space-y-1">
+              <p><strong>cod-pedido:</strong> <span class="font-extrabold text-corp-cobalt">${escapeHtml(ord.orderCode)}</span></p>
+              <p><strong>FECHA:</strong> ${escapeHtml(ord.date)}</p>
+              <p><strong>MONEDA:</strong> PEN</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300">
+              <thead>
+                <tr class="bg-corp-royal text-white text-[10px]">
+                  <th class="py-1.5 px-1.5">Item</th>
+                  <th class="py-1.5 px-1.5 text-left">Código</th>
+                  <th class="py-1.5 px-1.5 text-left">Descripción</th>
+                  <th class="py-1.5 px-1.5 text-right">Cantidad</th>
+                  <th class="py-1.5 px-1.5">Unidad</th>
+                  <th class="py-1.5 px-1.5 text-right">Valor Unit.</th>
+                  <th class="py-1.5 px-1.5 text-right">Precio</th>
+                  <th class="py-1.5 px-1.5 text-right">Valor Total</th>
+                  <th class="py-1.5 px-1.5 text-right">I.G.V.</th>
+                  <th class="py-1.5 px-1.5 text-right">Importe</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div class="grid grid-cols-12 gap-4 pt-2 items-start">
+            <div class="col-span-7 space-y-2">
+              <p class="text-[11px] font-extrabold uppercase border-b border-slate-300 pb-1">${numberToSpanishSoles(ord.total)}</p>
+              <p class="text-[10px] text-slate-600">${COMPANY.bankInfo}</p>
+            </div>
+            <div class="col-span-5 border border-slate-300 rounded-lg p-2.5 text-[11px] space-y-1 bg-slate-50">
+              <div class="flex justify-between"><span>DESCUENTO GLOBAL</span><span>PEN 0.00</span></div>
+              <div class="flex justify-between"><span>SUB TOTAL</span><span>PEN ${formatPEN(ord.subtotal)}</span></div>
+              <div class="flex justify-between"><span>I.G.V.</span><span>PEN ${formatPEN(ord.igv)}</span></div>
+              <div class="flex justify-between font-extrabold text-xs border-t border-slate-400 pt-1 text-corp-royal">
+                <span>TOTAL</span><span>PEN ${formatPEN(ord.total)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openVoucher(orderCode) {
+      const ord = orders.find((o) => o.orderCode === orderCode);
+      if (!ord) return;
+      document.getElementById('voucherSheetContent').innerHTML = buildCommercialSheet(ord);
+      document.getElementById('btnDownloadCurrentPdf').onclick = () => exportAndLogPdf(ord);
+      document.getElementById('btnShareCurrentWa').onclick = () => {
+        const clean = String(ord.clientPhone || '').replace(/\D/g, '');
+        const phone = clean.startsWith('51') ? clean : '51' + clean;
+        const msg = encodeURIComponent(`Hola *${ord.clientName}*, *${COMPANY.name}* registró su *${ord.orderCode}* por PEN ${formatPEN(ord.total)}.`);
+        window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+      };
+      const m = document.getElementById('comprobantePreviewModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeVoucherModal() {
+      const m = document.getElementById('comprobantePreviewModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function exportAndLogPdf(ord) {
+      const el = document.getElementById('commercialPdfArea');
+      const serie = ord.docType === 'FACTURA' ? 'F001' : 'B001';
+      const num = String(ord.orderCode || '0000').split('-').pop().padStart(6, '0');
+      html2pdf().set({
+        margin: 0.2,
+        filename: `${serie}-${num}_${ord.orderCode}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      }).from(el).save().then(async () => {
+        await fetch('/api/pdfs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionPin },
+          body: JSON.stringify({ orderCode: ord.orderCode, docType: ord.docType, voucherNumber: `${serie}-${num}` })
+        });
+        await loadAdminData();
+      });
+    }
+
+    async function loadNewsletterSubscribers(adminPin) {
+      const res = await fetch('/api/newsletter', {
+        headers: { 'x-admin-pin': adminPin }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        console.error(data.error || 'No se pudo cargar el boletín');
+        return;
+      }
+
+      newsletterList = data.subscribers || [];
+      const tbody = document.getElementById('newsletterTableBody');
+      const countEl = document.getElementById('newsletterTotalCount');
+      if (countEl) countEl.textContent = newsletterList.length;
+
+      if (!tbody) return;
+      if (!newsletterList.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-5 text-center text-slate-400 text-xs">Aún no hay correos registrados.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = newsletterList.map((s) => {
+        const safeEmail = escapeHtml(s.email || '');
+        const jsEmail = escapeJsStr(s.email || '');
+        const jsId = escapeJsStr(s.id ?? '');
+        return `
+          <tr class="hover:bg-corp-surface/60 transition-colors text-xs">
+            <td class="py-2 px-3 w-8">
+              <input type="checkbox" class="sub-check rounded border-slate-300 text-corp-cobalt cursor-pointer" value="${safeEmail}" checked />
+            </td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${ic('mail', 'w-3.5 h-3.5 text-corp-cobalt mr-1.5')}${safeEmail}</td>
+            <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(s.creado_en || '-')}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="copySingleEmail('${jsEmail}')" title="Copiar correo"
+                class="p-1.5 rounded-lg text-corp-cobalt hover:bg-blue-50 transition-colors cursor-pointer">
+                ${ic('copy')}
+              </button>
+              <button type="button" onclick="deleteSubscriber('${jsId}')" title="Eliminar correo"
+                class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors cursor-pointer">
+                ${ic('trash-2')}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function toggleAllNewsletterChecks(master) {
+      document.querySelectorAll('.sub-check').forEach((chk) => {
+        chk.checked = master.checked;
+      });
+    }
+
+    function copySingleEmail(email) {
+      if (!email) return;
+      navigator.clipboard?.writeText(email);
+      Swal.fire({
+        toast: true,
+        position: 'bottom-end',
+        showConfirmButton: false,
+        timer: 1400,
+        icon: 'success',
+        title: `Copiado: ${email}`
+      });
+    }
+
+    function copyAllNewsletterEmails() {
+      if (!newsletterList.length) return;
+      const text = newsletterList.map((s) => s.email).join(', ');
+      navigator.clipboard?.writeText(text);
+      Swal.fire({
+        toast: true,
+        position: 'bottom-end',
+        showConfirmButton: false,
+        timer: 1500,
+        icon: 'success',
+        title: `${newsletterList.length} correo(s) copiados`
+      });
+    }
+
+    async function deleteSubscriber(id) {
+      if (!id) return;
+      const confirmRes = await Swal.fire({
+        icon: 'warning',
+        title: '¿Eliminar correo?',
+        text: 'Se quitará este suscriptor de la lista del boletín.',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#DC2626'
+      });
+      if (!confirmRes.isConfirmed) return;
+
+      const res = await fetch(`/api/newsletter/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pin': sessionPin }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        Swal.fire({ icon: 'error', title: 'Error', text: data.error || 'No se pudo eliminar', confirmButtonColor: '#2563EB' });
+        return;
+      }
+
+      await loadNewsletterSubscribers(sessionPin);
+      Swal.fire({ toast: true, position: 'bottom-end', showConfirmButton: false, timer: 1500, icon: 'success', title: 'Correo eliminado' });
+    }
+
+    async function sendNewsletterCampaign() {
+      const subjectEl = document.getElementById('newsletterSubject');
+      const messageEl = document.getElementById('newsletterMessage');
+      const subject = (subjectEl?.value || '').trim();
+      const message = (messageEl?.value || '').trim();
+
+      const selectedEmails = Array.from(document.querySelectorAll('.sub-check:checked')).map((c) => c.value);
+
+      if (!subject || !message) {
+        Swal.fire({ icon: 'warning', title: 'Completa el asunto y el mensaje', confirmButtonColor: '#2563EB' });
+        return;
+      }
+      if (!selectedEmails.length) {
+        Swal.fire({ icon: 'warning', title: 'Selecciona al menos un correo', confirmButtonColor: '#2563EB' });
+        return;
+      }
+
+      const confirmRes = await Swal.fire({
+        icon: 'question',
+        title: '¿Enviar boletín ahora?',
+        text: `Se enviará un correo individual a ${selectedEmails.length} suscriptor(es) seleccionado(s).`,
+        showCancelButton: true,
+        confirmButtonText: 'Sí, enviar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#1B3A8C'
+      });
+      if (!confirmRes.isConfirmed) return;
+
+      Swal.fire({ title: 'Enviando correos...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      const res = await fetch('/api/newsletter/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': sessionPin },
+        body: JSON.stringify({ subject, message, emails: selectedEmails })
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.ok) {
+        Swal.fire({ icon: 'error', title: 'No se pudo enviar', text: data.error || 'Error en el servidor', confirmButtonColor: '#2563EB' });
+        return;
+      }
+
+      if (subjectEl) subjectEl.value = '';
+      if (messageEl) messageEl.value = '';
+
+      const errDetail = data.failed?.length ? `\nDetalle: ${data.failed[0].error}` : '';
+      Swal.fire({
+        icon: data.sent > 0 ? 'success' : 'error',
+        title: data.sent > 0 ? 'Envío completado' : 'No se envió ningún correo',
+        text: `Enviados: ${data.sent} de ${data.total}${data.failed?.length ? ` · Fallidos: ${data.failed.length}` : ''}${errDetail}`,
+        confirmButtonColor: '#1B3A8C'
+      });
+    }
+
+    refreshIcons();
+  </script>
+</body>
+
+</html>
