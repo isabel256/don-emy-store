@@ -57,6 +57,12 @@ app.get('/politicas-de-privacidad', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'privacidad.html'));
 });
 
+app.get('/index.html', (req, res) => res.redirect(301, '/catalogo'));
+app.get('/inicio.html', (req, res) => res.redirect(301, '/'));
+app.get('/rastreo.html', (req, res) => res.redirect(301, '/rastreo'));
+app.get('/terminos.html', (req, res) => res.redirect(301, '/terminos-y-condiciones'));
+app.get('/privacidad.html', (req, res) => res.redirect(301, '/politicas-de-privacidad'));
+
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -590,9 +596,7 @@ async function connectDatabase() {
   }
   await mongoose.connect(MONGODB_URI);
 }
-app.get('/rastreo.html', (req, res) => res.redirect(301, '/rastreo'));
-app.get('/terminos.html', (req, res) => res.redirect(301, '/terminos-y-condiciones'));
-app.get('/privacidad.html', (req, res) => res.redirect(301, '/politicas-de-privacidad'));
+
 app.get('/api/products', async (req, res) => {
   try {
     const limit = parseInt(req.query.limit, 10);

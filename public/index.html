@@ -3320,40 +3320,48 @@
       updatePreviewSubtotalLive();
     }
 
-   function shareCurrentPreview() {
-  if (!guardOnlineInteraction()) return;
-  if (!activePreviewProduct) return;
+    function slugifyShareText(text = '') {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
 
-  const name = activePreviewProduct.name || activePreviewProduct.nombre || 'Producto';
-  const price = getEffectivePrice(activePreviewProduct);
-  const text = `${name} - ${formatPEN(price)} · Store Don Emy`;
+    function shareCurrentPreview() {
+      if (!guardOnlineInteraction()) return;
+      if (!activePreviewProduct) return;
 
-  const baseUrl = window.location.hostname === 'localhost'
-    ? 'https://carpinteriaoruna.com/index.html'
-    : `${window.location.origin}${window.location.pathname}`;
+      const name = activePreviewProduct.name || activePreviewProduct.nombre || 'Producto';
+      const price = getEffectivePrice(activePreviewProduct);
+      const text = `${name} - ${formatPEN(price)} · Store Don Emy`;
 
-  const params = new URLSearchParams();
-  const code = activePreviewProduct.code || activePreviewProduct.id || '';
-  const img = activePreviewProduct.image || activePreviewProduct.imagen || '';
-  if (code) params.set('preview', String(code));
-  params.set('producto', String(name));
-  if (img) params.set('img', String(img));
+      const origin = window.location.hostname === 'localhost'
+        ? 'https://carpinteriaoruna.com'
+        : window.location.origin;
 
-  const shareUrl = `${baseUrl}?${params.toString()}`;
+      const rawCode = String(activePreviewProduct.code || activePreviewProduct.id || '').trim().toLowerCase();
+      const nameSlug = slugifyShareText(name);
+      const slug = rawCode && nameSlug
+        ? `${rawCode}-${nameSlug}`
+        : (rawCode || nameSlug || 'producto');
 
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(`${text} (${shareUrl})`).catch(() => { });
-  }
+      const shareUrl = `${origin}/producto/${slug}`;
 
-  Swal.fire({
-    toast: true,
-    position: 'bottom-end',
-    showConfirmButton: false,
-    timer: 1600,
-    icon: 'info',
-    title: 'Enlace y datos copiados'
-  });
-}
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(`${text} (${shareUrl})`).catch(() => { });
+      }
+
+      Swal.fire({
+        toast: true,
+        position: 'bottom-end',
+        showConfirmButton: false,
+        timer: 1600,
+        icon: 'info',
+        title: 'Enlace y datos copiados'
+      });
+    }
 
     function renderRelatedProducts(currentProd, pool = []) {
       const box = document.getElementById('relatedProductsGrid');
