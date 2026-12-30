@@ -456,7 +456,7 @@
             </ul>
 
             <div class="mt-5">
-              <a href="rastreo.html"
+              <a href="/rastreo"
                 class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-white hover:bg-gray-50 text-[#F46A08] text-sm font-extrabold shadow-lg transition-all duration-200 hover:-translate-y-0.5">
                 <span>Rastrear Pedido</span>
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
@@ -1286,7 +1286,7 @@
       </svg>
     </a>
   </div>
-  <p onclick="shareCurrentPreview"></p>
+  <p onclick="openProductPreview"></p>
 
 
   <script>
@@ -3091,6 +3091,52 @@
 
       updatePreviewSubtotalLive();
     }
+    let urlBeforeProductPreview = null;
+
+    function slugifyCatalogSlugPart(text = '') {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function buildCleanProductUrl(prod = {}) {
+      const rawCode = String(
+        prod.code ?? prod.id ?? prod._id ?? prod.idProducto ?? ''
+      ).trim().toLowerCase();
+
+      const title = prod.name || prod.nombre || prod.title || prod.slug || 'producto';
+      const titleSlug = slugifyCatalogSlugPart(title);
+
+      const slug = rawCode && titleSlug
+        ? `${rawCode}-${titleSlug}`
+        : (rawCode || titleSlug || 'producto');
+
+      return `/producto/${encodeURIComponent(slug)}`;
+    }
+
+    function pushProductPreviewUrl(prod = {}) {
+      const nextPath = buildCleanProductUrl(prod);
+      const currentFull = `${window.location.pathname}${window.location.search}`;
+
+      if (!currentFull.startsWith('/producto/')) {
+        urlBeforeProductPreview = currentFull || '/catalogo';
+      }
+
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({ productPreviewPath: nextPath }, '', nextPath);
+      }
+    }
+
+    function restoreCatalogUrlOnClose() {
+      if (window.location.pathname.startsWith('/producto/')) {
+        const targetUrl = urlBeforeProductPreview || '/catalogo';
+        urlBeforeProductPreview = null;
+        window.history.replaceState({}, '', targetUrl);
+      }
+    }
 
     async function openProductPreview(id, eventOrFallback = null, fallbackProduct = null) {
       const isEvent = Boolean(eventOrFallback && typeof eventOrFallback.stopPropagation === 'function');
@@ -3126,6 +3172,7 @@
 
       getBaseStockNumber(prod);
       activePreviewProduct = prod;
+      pushProductPreviewUrl(prod);
 
       const prodName = prod.name || prod.nombre || '';
       document.getElementById('previewBreadcrumbCat').textContent = prod.category || 'Catálogo';
@@ -3508,6 +3555,7 @@
       const panel = document.getElementById('productPreviewPanel');
       const isOpen = activePreviewProduct !== null || (panel && !panel.classList.contains('hidden'));
       activePreviewProduct = null;
+      restoreCatalogUrlOnClose();
       if (panel) panel.classList.add('hidden');
       document.getElementById('productsGrid')?.classList.remove('hidden');
       document.getElementById('scrollSentinel')?.classList.remove('hidden');
@@ -3523,6 +3571,13 @@
         });
       }
     }
+
+    window.addEventListener('popstate', () => {
+      if (!isEffectivelyOnline()) return;
+      if (!window.location.pathname.startsWith('/producto/') && activePreviewProduct) {
+        closeProductPreview();
+      }
+    });
 
 
     document.addEventListener('click', (e) => {
