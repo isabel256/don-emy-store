@@ -504,13 +504,13 @@ function escapeHtml(str = '') {
 }
 
 function slugifyProduct(text = '') {
-      return String(text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-    }
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 function sanitizeHref(url = '') {
   const clean = String(url || '').trim();
@@ -553,7 +553,7 @@ function formatMessageWithLinks(raw = '') {
 }
 
 function getLogoAttachment() {
-  const relPath = process.env.LOGO_PATH || path.join('public', 'img', 'logo-don-emy.png');
+  const relPath = process.env.LOGO_PATH || path.join('public', 'img', 'logotipo_rojo.webp');
   const fullPath = path.isAbsolute(relPath) ? relPath : path.join(__dirname, relPath);
 
   if (!fs.existsSync(fullPath)) {
