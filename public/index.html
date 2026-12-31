@@ -4502,7 +4502,7 @@
         localStorage.setItem('don_emy_orders_local', JSON.stringify(history.slice(0, 20)));
       } catch (_) { }
 
-      const waMessage = `Hola, Soy ${payload.clientName}. Registré mi pedido en Don Emy (${payload.docType}), te comparto mi número de pedido: ${finalCode}`;
+      const waMessage = `Hola, Soy ${payload.clientName}. Registré mi pedido en la tienda Don Emy (${payload.docType}), te comparto mi número de pedido: ${finalCode}`;
       const waUrl = `https://wa.me/51954176016?text=${encodeURIComponent(waMessage)}`;
       const trackUrl = `rastreo.html?codigo=${encodeURIComponent(finalCode)}`;
 

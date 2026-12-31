@@ -189,6 +189,37 @@ function parseOfferEndDate(body = {}, fallback = null) {
   return Number.isNaN(d.getTime()) ? fallback : d;
 }
 
+async function settleExpiredProductOffer(prodDoc) {
+  if (!prodDoc || !prodDoc.offerEndsAt) return prodDoc;
+
+  const endMs = new Date(prodDoc.offerEndsAt).getTime();
+  if (Number.isNaN(endMs) || endMs > Date.now()) return prodDoc;
+
+  const currentPrice = Number(prodDoc.price || 0);
+  const normalPrice = Number(prodDoc.oldPrice || 0);
+  const restoredPrice = normalPrice > currentPrice ? normalPrice : currentPrice;
+
+  if (prodDoc._id) {
+    await Product.updateOne(
+      { _id: prodDoc._id },
+      {
+        $set: {
+          price: restoredPrice,
+          oldPrice: 0,
+          offerEndsAt: null
+        }
+      }
+    );
+  }
+
+  return {
+    ...prodDoc,
+    price: restoredPrice,
+    oldPrice: 0,
+    offerEndsAt: null
+  };
+}
+
 function buildClientCode(doc) {
   const clean = String(doc || '00000000').replace(/\D/g, '');
   return 'CLI-' + clean.slice(-6).padStart(6, '0');
@@ -552,8 +583,9 @@ function formatMessageWithLinks(raw = '') {
   return result;
 }
 
+
 function getLogoAttachment() {
-  const relPath = process.env.LOGO_PATH || path.join('public', 'img', 'logotipo_rojo.webp');
+  const relPath = process.env.LOGO_PATH || path.join('public', 'img', 'logotipo_don_emy_fondo_blanco.jpeg');
   const fullPath = path.isAbsolute(relPath) ? relPath : path.join(__dirname, relPath);
 
   if (!fs.existsSync(fullPath)) {
@@ -568,23 +600,30 @@ function getLogoAttachment() {
 }
 
 function buildEmailHtml({ title, message, footerNote, hasLogo = false }) {
-  const headerBrand = hasLogo
+  const brandHeader = hasLogo
     ? `
-      <img src="cid:logoDonEmy" alt="Don Emy" style="max-height: 60px; width: auto; display: block; margin: 0 auto 8px auto;" />
+      <img
+        src="cid:logoDonEmy"
+        alt="Don Emy"
+        height="68"
+        style="height: 68px; max-height: 68px; width: auto; display: block; border: 0;"
+      />
     `
-    : `<div style="font-size: 18px; font-weight: bold; color: #1B3A8C; margin-bottom: 6px;">Don Emy</div>`;
+    : `<div style="font-size: 22px; font-weight: bold; color: #1B3A8C; line-height: 1.2;">Don Emy</div>`;
 
   return `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; color: #1e293b;">
-      <div style="background: #ffffff; border-bottom: 3px solid #1B3A8C; padding: 20px 20px 16px 20px; text-align: center;">
-        ${headerBrand}
-        <p style="font-size: 12px; color: #475569; margin: 0;">Trujillo · Anexo Huanchilca, Chillia - Pataz</p>
-      </div>
-      <div style="padding: 24px;">
-        <h2 style="color: #1B3A8C; font-size: 18px; margin: 0 0 12px 0;">${escapeHtml(title)}</h2>
-        <div style="white-space: pre-line; font-size: 14px; line-height: 1.6; color: #334155;">${formatMessageWithLinks(message)}</div>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0 16px 0;" />
-        <p style="font-size: 11px; color: #94a3b8; margin: 0; text-align: center;">${escapeHtml(footerNote)}</p>
+    <div style="background: #f4f5f7; padding: 28px 14px; font-family: Arial, Helvetica, sans-serif; color: #1f2937;">
+      <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+        <div style="padding: 24px 28px 18px 28px; border-bottom: 1px solid #e5e7eb; text-align: left;">
+          ${brandHeader}
+        </div>
+        <div style="padding: 26px 28px;">
+          <h2 style="color: #111827; font-size: 19px; font-weight: 700; margin: 0 0 16px 0; line-height: 1.35;">${escapeHtml(title)}</h2>
+          <div style="white-space: pre-line; font-size: 14px; line-height: 1.7; color: #374151;">${formatMessageWithLinks(message)}</div>
+          <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 26px 0 16px 0;" />
+          <p style="font-size: 12px; color: #6b7280; margin: 0 0 6px 0; line-height: 1.5;">Trujillo · Anexo Huanchilca, Chillia - Pataz</p>
+          <p style="font-size: 11px; color: #9ca3af; margin: 0; line-height: 1.5;">${escapeHtml(footerNote)}</p>
+        </div>
       </div>
     </div>
   `;
@@ -631,7 +670,8 @@ app.get('/api/products', async (req, res) => {
       query = query.skip(offset).limit(limit);
     }
 
-    const rows = await query.lean();
+    const rawRows = await query.lean();
+    const rows = await Promise.all(rawRows.map((r) => settleExpiredProductOffer(r)));
     const products = rows.map((r) => {
       const stockNum = parseStockValue(r.stock, 0);
       return {
@@ -780,6 +820,7 @@ app.post('/api/products', requireAdminPin, async (req, res) => {
     const cleanUnit = String(unit).trim() || 'UNID.';
     const cleanBadge = String(badge).trim() || 'Nuevo';
     const nowDate = new Date();
+
 
     const specList = Array.isArray(specs)
       ? specs.filter(Boolean)
@@ -988,7 +1029,8 @@ app.post('/api/orders', async (req, res) => {
       }
 
       const itemCode = String(it.id || it.code || '').trim().toUpperCase();
-      const dbProd = itemCode ? await Product.findOne({ code: itemCode }).lean() : null;
+      const rawProd = itemCode ? await Product.findOne({ code: itemCode }).lean() : null;
+      const dbProd = rawProd ? await settleExpiredProductOffer(rawProd) : null;
 
       const price = dbProd ? Number(dbProd.price) : Number(it.price);
       if (!Number.isFinite(price) || price <= 0) {
@@ -1418,7 +1460,7 @@ app.post('/api/newsletter', async (req, res) => {
           '¡Gracias por suscribirte a Don Emy!\n\n' +
           'A partir de ahora recibirás nuestras novedades, ofertas de la semana y promociones exclusivas directamente en tu correo.';
 
-        transporter.sendMail({
+        await transporter.sendMail({
           from: `"Don Emy" <${process.env.SMTP_USER}>`,
           to: email,
           subject: '¡Bienvenido a Don Emy!',
@@ -1430,15 +1472,12 @@ app.post('/api/newsletter', async (req, res) => {
             hasLogo: Boolean(logoAttachment)
           }),
           attachments: logoAttachment ? [logoAttachment] : []
-        }).catch((err) => {
-          console.error('Error SMTP enviando bienvenida a', email, '->', err.message);
-        });
+        }).catch(() => {});
       }
     }
 
     return res.json({ ok: true, message: 'Correo registrado en el boletín' });
   } catch (err) {
-    console.error(err);
     return res.status(500).json({ ok: false, error: 'Error al guardar en la base de datos' });
   }
 });
