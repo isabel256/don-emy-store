@@ -34,41 +34,6 @@ if (hasCloudinaryConfig) {
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-
-
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'inicio.html'));
-});
-
-
-app.get('/catalogo', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.get('/rastreo', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'rastreo.html'));
-});
-
-app.get('/terminos-y-condiciones', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'terminos.html'));
-});
-
-app.get('/politicas-de-privacidad', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'privacidad.html'));
-});
-
-app.get('/index.html', (req, res) => res.redirect(301, '/catalogo'));
-app.get('/inicio.html', (req, res) => res.redirect(301, '/'));
-app.get('/rastreo.html', (req, res) => res.redirect(301, '/rastreo'));
-app.get('/terminos.html', (req, res) => res.redirect(301, '/terminos-y-condiciones'));
-app.get('/privacidad.html', (req, res) => res.redirect(301, '/politicas-de-privacidad'));
-
-
-app.use(express.static(path.join(__dirname, 'public')));
-
-
-
-
 const productSchema = new mongoose.Schema(
   {
     code: { type: String, required: true, unique: true, uppercase: true, trim: true },
@@ -543,6 +508,14 @@ function slugifyProduct(text = '') {
     .replace(/^-+|-+$/g, '');
 }
 
+function resolveAbsoluteUrl(req, rawUrl = '') {
+  const baseUrl = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const clean = String(rawUrl || '').trim();
+  if (!clean) return `${baseUrl}/img/logotipo_rojo.webp`;
+  if (/^https?:\/\//i.test(clean)) return clean;
+  return `${baseUrl}${clean.startsWith('/') ? '' : '/'}${clean}`;
+}
+
 function sanitizeHref(url = '') {
   const clean = String(url || '').trim();
   if (/^https?:\/\//i.test(clean)) return clean;
@@ -582,7 +555,6 @@ function formatMessageWithLinks(raw = '') {
 
   return result;
 }
-
 
 function getLogoAttachment() {
   const relPath = process.env.LOGO_PATH || path.join('public', 'img', 'logotipo_don_emy_fondo_blanco.jpeg');
@@ -627,6 +599,74 @@ function buildEmailHtml({ title, message, footerNote, hasLogo = false }) {
       </div>
     </div>
   `;
+}
+
+function buildCatalogListSnapshot(req, products = [], heading = 'Catálogo Don Emy') {
+  const cardsHtml = products
+    .map((p, idx) => {
+      const slug = `${String(p.code || '').toLowerCase()}-${slugifyProduct(p.name)}`;
+      const url = resolveAbsoluteUrl(req, `/producto/${slug}`);
+      const img = resolveAbsoluteUrl(req, p.image);
+      const stockNum = parseStockValue(p.stock, 0);
+      const isMadeToOrder = /fabricar|a\s*pedido|a\s*medida|bajo\s*pedido/.test(normalizeText(p.badge || ''));
+      const dispon = isMadeToOrder || stockNum > 0 ? `Disponible (${stockNum})` : 'Agotado';
+
+      return `
+        <article data-code="${escapeHtml(p.code || '')}">
+          <h3><a href="${escapeHtml(url)}">${escapeHtml(p.name || 'Producto')}</a></h3>
+          <p>Código: ${escapeHtml(p.code || '')} | Categoría: ${escapeHtml(p.category || '')}${p.brand ? ` | Marca: ${escapeHtml(p.brand)}` : ''}</p>
+          <p>Precio: S/ ${Number(p.price || 0).toFixed(2)} ${escapeHtml(p.unit || 'UNID.')} | ${escapeHtml(dispon)}</p>
+          ${p.description ? `<p>${escapeHtml(p.description)}</p>` : ''}
+          ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name || 'Producto')}" />` : ''}
+        </article>
+      `;
+    })
+    .join('\n');
+
+  const itemListLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: heading,
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => {
+      const slug = `${String(p.code || '').toLowerCase()}-${slugifyProduct(p.name)}`;
+      const url = resolveAbsoluteUrl(req, `/producto/${slug}`);
+      const img = resolveAbsoluteUrl(req, p.image);
+      const stockNum = parseStockValue(p.stock, 0);
+      const isMadeToOrder = /fabricar|a\s*pedido|a\s*medida|bajo\s*pedido/.test(normalizeText(p.badge || ''));
+      const inStock = isMadeToOrder || stockNum > 0;
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        url,
+        item: {
+          '@type': 'Product',
+          name: p.name,
+          sku: p.code,
+          brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined,
+          category: p.category,
+          description: p.description || `${p.name} en ${p.category}`,
+          image: img ? [img] : undefined,
+          offers: {
+            '@type': 'Offer',
+            url,
+            priceCurrency: 'PEN',
+            price: Number(p.price || 0).toFixed(2),
+            availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+          }
+        }
+      };
+    })
+  };
+
+  const htmlBlock = `
+    <section id="ssr-catalog-snapshot" aria-label="${escapeHtml(heading)}" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+      <h2>${escapeHtml(heading)}</h2>
+      ${cardsHtml}
+    </section>
+  `;
+
+  return { htmlBlock, itemListLd };
 }
 
 async function connectDatabase() {
@@ -698,6 +738,7 @@ app.get('/api/products', async (req, res) => {
       };
     });
 
+    res.set('Cache-Control', 'public, max-age=60');
     res.json({
       ok: true,
       products,
@@ -820,7 +861,6 @@ app.post('/api/products', requireAdminPin, async (req, res) => {
     const cleanUnit = String(unit).trim() || 'UNID.';
     const cleanBadge = String(badge).trim() || 'Nuevo';
     const nowDate = new Date();
-
 
     const specList = Array.isArray(specs)
       ? specs.filter(Boolean)
@@ -1599,6 +1639,24 @@ app.delete('/api/orders/:orderCode', requireAdminPin, async (req, res) => {
   }
 });
 
+app.get('/rastreo', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'rastreo.html'));
+});
+
+app.get('/terminos-y-condiciones', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terminos.html'));
+});
+
+app.get('/politicas-de-privacidad', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacidad.html'));
+});
+
+app.get('/index.html', (req, res) => res.redirect(301, '/catalogo'));
+app.get('/inicio.html', (req, res) => res.redirect(301, '/'));
+app.get('/rastreo.html', (req, res) => res.redirect(301, '/rastreo'));
+app.get('/terminos.html', (req, res) => res.redirect(301, '/terminos-y-condiciones'));
+app.get('/privacidad.html', (req, res) => res.redirect(301, '/politicas-de-privacidad'));
+
 connectDatabase()
   .then(() => {
     cancelExpiredPendingOrders().catch((e) => { });
@@ -1606,12 +1664,85 @@ connectDatabase()
       cancelExpiredPendingOrders().catch((e) => { });
     }, 60 * 1000);
 
+    app.get('/', async (req, res) => {
+      try {
+        const inicioPath = path.join(__dirname, 'public', 'inicio.html');
+        if (!fs.existsSync(inicioPath)) {
+          return res.status(404).send('Inicio no encontrado');
+        }
+
+        let html = fs.readFileSync(inicioPath, 'utf8');
+        const rawFeatured = await Product.find({}).sort({ createdAt: -1, _id: -1 }).limit(4).lean();
+        const featured = await Promise.all(rawFeatured.map((r) => settleExpiredProductOffer(r)));
+
+        const homeUrl = resolveAbsoluteUrl(req, '/');
+        const logoUrl = resolveAbsoluteUrl(req, '/img/logotipo_rojo.webp');
+        const { htmlBlock, itemListLd } = buildCatalogListSnapshot(
+          req,
+          featured,
+          'Productos Destacados · Don Emy'
+        );
+
+        const headTags = [
+          `<link rel="canonical" href="${escapeHtml(homeUrl)}" />`,
+          `<meta property="og:url" content="${escapeHtml(homeUrl)}" />`,
+          `<meta property="og:image" content="${escapeHtml(logoUrl)}" />`,
+          `<meta name="twitter:image" content="${escapeHtml(logoUrl)}" />`,
+          `<script type="application/ld+json">${JSON.stringify(itemListLd).replace(/</g, '\\u003c')}</script>`
+        ].join('\n        ');
+
+        html = html.replace('</head>', `        ${headTags}\n</head>`);
+        if (/<body([^>]*)>/i.test(html)) {
+          html = html.replace(/<body([^>]*)>/i, `<body$1>\n${htmlBlock}`);
+        }
+
+        res.type('html').send(html);
+      } catch (err) {
+        res.status(500).send('Error al cargar la página de inicio');
+      }
+    });
+
+    app.get('/catalogo', async (req, res) => {
+      try {
+        const indexPath = path.join(__dirname, 'public', 'index.html');
+        if (!fs.existsSync(indexPath)) {
+          return res.status(404).send('Catálogo no encontrado');
+        }
+
+        let html = fs.readFileSync(indexPath, 'utf8');
+        const rawProducts = await Product.find({}).sort({ createdAt: -1, _id: -1 }).limit(50).lean();
+        const products = await Promise.all(rawProducts.map((r) => settleExpiredProductOffer(r)));
+
+        const catalogUrl = resolveAbsoluteUrl(req, '/catalogo');
+        const { htmlBlock, itemListLd } = buildCatalogListSnapshot(
+          req,
+          products,
+          'Catálogo Completo · Don Emy'
+        );
+
+        const headTags = [
+          `<link rel="canonical" href="${escapeHtml(catalogUrl)}" />`,
+          `<meta property="og:url" content="${escapeHtml(catalogUrl)}" />`,
+          `<script type="application/ld+json">${JSON.stringify(itemListLd).replace(/</g, '\\u003c')}</script>`
+        ].join('\n        ');
+
+        html = html.replace('</head>', `        ${headTags}\n</head>`);
+        if (/<body([^>]*)>/i.test(html)) {
+          html = html.replace(/<body([^>]*)>/i, `<body$1>\n${htmlBlock}`);
+        }
+
+        res.type('html').send(html);
+      } catch (err) {
+        res.status(500).send('Error al cargar el catálogo');
+      }
+    });
+
     app.get('/producto/:slug', async (req, res) => {
       try {
         const rawSlug = String(req.params.slug || '').trim();
         const possibleCode = rawSlug.split('-')[0]?.toUpperCase();
 
-        const prod =
+        const rawProd =
           (possibleCode ? await Product.findOne({ code: possibleCode }).lean() : null) ||
           (await Product.findOne({ code: rawSlug.toUpperCase() }).lean());
 
@@ -1621,23 +1752,48 @@ connectDatabase()
         }
 
         let html = fs.readFileSync(indexPath, 'utf8');
+        const prod = rawProd ? await settleExpiredProductOffer(rawProd) : null;
 
         if (prod) {
+          const slug = `${String(prod.code || '').toLowerCase()}-${slugifyProduct(prod.name)}`;
+          const productUrl = resolveAbsoluteUrl(req, `/producto/${slug}`);
           const title = `${prod.name} | Don Emy`;
           const desc =
             prod.description ||
             `${prod.name} en ${prod.category} — Precio S/ ${Number(prod.price || 0).toFixed(2)}. Compra en Don Emy.`;
-          const img = prod.image || 'https://carpinteriaoruna.com/img/banner_web_don_emy.png';
+          const img = resolveAbsoluteUrl(req, prod.image);
+          const stockNum = parseStockValue(prod.stock, 0);
+          const isMadeToOrder = /fabricar|a\s*pedido|a\s*medida|bajo\s*pedido/.test(normalizeText(prod.badge || ''));
+          const inStock = isMadeToOrder || stockNum > 0;
 
-          html = html
-            .replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
-            .replace(
-              /<meta\s+property="og:image"[^>]*>/i,
-              `<meta property="og:image" content="${escapeHtml(img)}" />`
-            );
+          const jsonLd = {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: prod.name,
+            sku: prod.code,
+            brand: prod.brand ? { '@type': 'Brand', name: prod.brand } : undefined,
+            category: prod.category,
+            description: desc,
+            url: productUrl,
+            image: img ? [img] : undefined,
+            offers: {
+              '@type': 'Offer',
+              url: productUrl,
+              priceCurrency: 'PEN',
+              price: Number(prod.price || 0).toFixed(2),
+              availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock'
+            }
+          };
 
-          const bootstrapScript = `
-        <script>
+          const headTags = [
+            `<meta name="description" content="${escapeHtml(desc.slice(0, 155))}" />`,
+            `<link rel="canonical" href="${escapeHtml(productUrl)}" />`,
+            `<meta property="og:title" content="${escapeHtml(title)}" />`,
+            `<meta property="og:description" content="${escapeHtml(desc.slice(0, 155))}" />`,
+            `<meta property="og:url" content="${escapeHtml(productUrl)}" />`,
+            `<meta property="og:image" content="${escapeHtml(img)}" />`,
+            `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
+            `<script>
           window.__PRELOADED_PRODUCT__ = ${JSON.stringify({
             id: prod.code,
             code: prod.code,
@@ -1648,15 +1804,44 @@ connectDatabase()
             price: prod.price,
             oldPrice: prod.oldPrice || 0,
             offerEndsAt: prod.offerEndsAt || null,
-            stock: prod.stock ?? 0,
+            stock: stockNum,
+            cantidad: stockNum,
             unit: prod.unit || 'UNID.',
             badge: prod.badge || '',
             image: prod.image || '',
-            specs: Array.isArray(prod.specs) ? prod.specs : []
+            specs: Array.isArray(prod.specs) ? prod.specs : [],
+            url: `/producto/${slug}`
           }).replace(/</g, '\\u003c')};
-        </script>
-      `;
-          html = html.replace('</head>', `${bootstrapScript}\n</head>`);
+        </script>`
+          ].join('\n        ');
+
+          const ssrSnapshot = `
+      <section id="ssr-product-data" data-product-code="${escapeHtml(prod.code)}" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+        <h1>${escapeHtml(prod.name)}</h1>
+        <p>Código: ${escapeHtml(prod.code)}</p>
+        <p>Categoría: ${escapeHtml(prod.category)}</p>
+        <p>Precio: S/ ${Number(prod.price || 0).toFixed(2)} ${escapeHtml(prod.unit || 'UNID.')}</p>
+        <p>Disponibilidad: ${inStock ? 'Disponible' : 'Sin stock'}</p>
+        <p>${escapeHtml(desc)}</p>
+        ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(prod.name)}" />` : ''}
+      </section>
+    `;
+
+          html = /<title>.*?<\/title>/i.test(html)
+            ? html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
+            : html.replace('</head>', `<title>${escapeHtml(title)}</title>\n</head>`);
+
+          if (/<meta\s+property="og:image"[^>]*>/i.test(html)) {
+            html = html.replace(
+              /<meta\s+property="og:image"[^>]*>/i,
+              `<meta property="og:image" content="${escapeHtml(img)}" />`
+            );
+          }
+
+          html = html.replace('</head>', `        ${headTags}\n</head>`);
+          if (/<body([^>]*)>/i.test(html)) {
+            html = html.replace(/<body([^>]*)>/i, `<body$1>\n${ssrSnapshot}`);
+          }
         }
 
         res.type('html').send(html);
@@ -1665,16 +1850,36 @@ connectDatabase()
       }
     });
 
-
     app.get('/sitemap.xml', async (req, res) => {
       try {
-        const baseUrl = (process.env.SITE_URL || 'https://carpinteriaoruna.com').replace(/\/+$/, '');
+        const baseUrl = (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
         const products = await Product.find({}, { code: 1, name: 1, updatedAt: 1 }).lean();
+        const today = new Date().toISOString().split('T')[0];
+
+        const staticPages = [
+          { path: '/', changefreq: 'daily', priority: '1.0' },
+          { path: '/catalogo', changefreq: 'daily', priority: '0.9' },
+          { path: '/rastreo', changefreq: 'weekly', priority: '0.6' },
+          { path: '/terminos-y-condiciones', changefreq: 'monthly', priority: '0.4' },
+          { path: '/politicas-de-privacidad', changefreq: 'monthly', priority: '0.4' }
+        ];
+
+        const staticUrls = staticPages
+          .map(
+            (page) => `
+          <url>
+            <loc>${baseUrl}${page.path}</loc>
+            <lastmod>${today}</lastmod>
+            <changefreq>${page.changefreq}</changefreq>
+            <priority>${page.priority}</priority>
+          </url>`
+          )
+          .join('');
 
         const productUrls = products
           .map((p) => {
             const slug = `${String(p.code || '').toLowerCase()}-${slugifyProduct(p.name)}`;
-            const lastmod = p.updatedAt ? new Date(p.updatedAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+            const lastmod = p.updatedAt ? new Date(p.updatedAt).toISOString().split('T')[0] : today;
             return `
           <url>
             <loc>${baseUrl}/producto/${slug}</loc>
@@ -1686,12 +1891,7 @@ connectDatabase()
           .join('');
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${baseUrl}/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>${productUrls}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${staticUrls}${productUrls}
 </urlset>`;
 
         res.type('application/xml').send(xml);
@@ -1699,6 +1899,8 @@ connectDatabase()
         res.status(500).send('Error al generar sitemap');
       }
     });
+
+    app.use(express.static(path.join(__dirname, 'public')));
 
     app.listen(PORT, () => {
       console.log(`Servidor BITSYNE corriendo en http://localhost:${PORT}`);

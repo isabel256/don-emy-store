@@ -63,18 +63,10 @@
       }
     }
 
-
-
-
-
     .ticker-seg {
       display: inline-flex;
       align-items: center;
     }
-
-
-
-
 
     .enlace-linea {
       transition: color 0.2s ease, text-decoration-color 0.2s ease;
@@ -98,7 +90,6 @@
       border-radius: 2px;
       animation: cursor-parpadeo 0.85s ease-in-out infinite;
     }
-
 
     .reveal-card {
       opacity: 1;
@@ -203,7 +194,6 @@
     </button>
   </div>
 
-
   <div id="topTickerBar" class="bg-[#F46A08] text-white text-[11px] sm:text-xs select-none border-b border-white/25">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-0 flex items-center justify-between gap-4">
       <div class="ml-auto flex items-center gap-2.5 sm:gap-3 font-semibold shrink-0 pl-2 border-l border-white/30">
@@ -215,7 +205,6 @@
   <header class="sticky top-0 z-40 bg-white border-b border-[#F46A08]/25 shadow-2xs">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 sm:gap-5">
 
-
       <div class="flex items-center gap-2 shrink-0">
         <a href="#" onclick="runButtonWithLoading(this, () => resetAllFilters()); return false;"
           class="inline-flex items-center">
@@ -223,7 +212,6 @@
             class="h-16 sm:h-20 w-auto max-w-[230px] sm:max-w-[290px] object-contain transition-transform duration-200" />
         </a>
       </div>
-
 
       <div class="hidden md:flex flex-1 max-w-2xl relative" data-search-wrapper>
         <div
@@ -253,7 +241,6 @@
         </div>
       </div>
 
-
       <div class="flex items-center gap-2 shrink-0">
         <button id="favoritesToggleBtn" type="button"
           onclick="runButtonWithLoading(this, () => toggleFavoritesFilter())" title="Mis favoritos"
@@ -273,7 +260,6 @@
         </button>
       </div>
     </div>
-
 
     <div class="md:hidden px-3 pb-2.5">
       <div class="relative" data-search-wrapper>
@@ -313,8 +299,8 @@
           class="hero-slide absolute inset-0 w-full h-full opacity-100 z-10 pointer-events-auto transition-opacity duration-700 ease-in-out">
           <img src="/img/banner_don_emy_1.jpeg" alt="Ferretería y Hogar Don Emy"
             class="relative z-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
-         <div class="absolute inset-0 z-[1] pointer-events-none"
-            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 78, 4, 0) 72%);">
+          <div class="absolute inset-0 z-[1] pointer-events-none"
+            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 79, 4, 0.336) 72%);">
           </div>
 
           <div
@@ -364,7 +350,7 @@
             class="relative z-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
 
           <div class="absolute inset-0 z-[1] pointer-events-none"
-            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 78, 4, 0) 72%);">
+            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 79, 4, 0.336) 72%);">
           </div>
 
           <div
@@ -412,8 +398,11 @@
           <img src="/img/banner_don_emy_3.jpeg" alt="Envío Local y Nacional Don Emy"
             class="relative z-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
 
+          <!-- <div class="absolute inset-0 z-[1] pointer-events-none"
+            style="background: linear-gradient(90deg, #e66108 0%, #e66108d0 38%, rgba(230, 97, 8, 0.5) 45%, rgba(185, 79, 4, 0.336) 72%);">
+          </div> -->
           <div class="absolute inset-0 z-[1] pointer-events-none"
-            style="background: linear-gradient(90deg, #e66108 0%, #e66108e1 38%, rgba(230, 97, 8, 0.705) 45%, rgba(230, 97, 8, 0) 54%);">
+            style="background: linear-gradient(90deg, #ca5608 0%, rgba(209, 92, 8, 0.747) 26%, rgba(230, 97, 9, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 79, 4, 0.336) 72%);">
           </div>
 
           <div
@@ -462,7 +451,7 @@
             class="relative z-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
 
           <div class="absolute inset-0 z-[1] pointer-events-none"
-            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 78, 4, 0) 72%);">
+            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.747) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 79, 4, 0.336) 72%);">
           </div>
 
           <div
@@ -518,8 +507,8 @@
           <img src="/img/banner_don_emy_5.jpeg" alt="Envío Local y Nacional Don Emy"
             class="relative z-0 w-full h-full object-cover object-right pointer-events-none select-none transition-transform duration-700 ease-out group-hover:scale-[1.02]" />
 
-         <div class="absolute inset-0 z-[1] pointer-events-none"
-            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 78, 4, 0) 72%);">
+          <div class="absolute inset-0 z-[1] pointer-events-none"
+            style="background: linear-gradient(90deg, #9a3f02 0%, rgba(168, 72, 3, 0.938) 26%, rgba(135, 55, 2, 0.651) 40%, rgba(185, 78, 4, 0.26) 55%, rgba(185, 79, 4, 0.336) 72%);">
           </div>
 
           <div
@@ -655,13 +644,10 @@
     </div>
   </section>
 
-
-
   <main id="catalogo" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6">
 
     <div class="flex items-center justify-between gap-2 mb-5 relative z-20">
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-
 
         <div data-dd-group class="relative shrink-0">
           <button id="catMenuTriggerBtn" type="button" onclick="toggleHoverDropdown('cat-dd', event)"
@@ -687,7 +673,6 @@
             </div>
           </div>
         </div>
-
 
         <div data-dd-group class="relative shrink-0">
           <button id="sortMenuTriggerBtn" type="button" onclick="toggleHoverDropdown('sort-dd', event)"
@@ -762,7 +747,6 @@
           </div>
         </div>
 
-
         <button id="offerFilterBtn" type="button" onclick="runButtonWithLoading(this, () => toggleOfferFilter())"
           title="Ofertas"
           class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-white hover:bg-rose-50/70 border border-slate-300 hover:border-[#E11D48] text-xs font-bold text-slate-800 shadow-2xs transition cursor-pointer shrink-0">
@@ -775,7 +759,6 @@
           </svg>
           <span class="hidden sm:inline">Ofertas</span>
         </button>
-
 
         <div data-dd-group class="relative shrink-0">
           <button id="priceMenuTriggerBtn" type="button" onclick="toggleHoverDropdown('price-dd', event)"
@@ -853,14 +836,12 @@
       <p id="resultsCounter" class="text-[11px] sm:text-xs font-bold text-slate-500 whitespace-nowrap shrink-0"></p>
     </div>
 
-
     <div id="catalogLoadingBox"
       class="hidden mb-6 rounded-2xl bg-white border border-slate-200 shadow-2xs p-8 flex flex-col items-center justify-center text-center gap-3">
       <div class="w-9 h-9 border-4 border-[#F46A08] border-t-transparent rounded-full animate-spin"></div>
       <p id="catalogLoadingText" class="text-xs sm:text-sm font-extrabold text-[#F46A08]">Cargando...</p>
       <p id="catalogLoadingSubtext" class="text-[11px] text-slate-400">Productos disponibles...</p>
     </div>
-
 
     <section id="productPreviewPanel"
       class="hidden mb-10 rounded-2xl bg-white border border-slate-200 shadow-md p-5 sm:p-8 space-y-8">
@@ -970,7 +951,6 @@
         </div>
       </div>
 
-
       <div id="relatedProductsSection" class="pt-6 border-t border-slate-200 space-y-4">
         <div class="flex items-center gap-2">
           <svg class="w-4 h-4 text-[#F46A08] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -1017,7 +997,6 @@
         </div>
       </div>
     </section>
-
 
     <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5">
     </div>
@@ -1111,7 +1090,6 @@
     </div>
   </footer>
 
-
   <div id="cartDrawer" class="fixed inset-0 z-50 pointer-events-none transition-opacity duration-300">
     <div id="cartBackdrop" onclick="toggleCart(false)"
       class="absolute inset-0 bg-slate-900/60 opacity-0 transition-opacity duration-300"></div>
@@ -1186,8 +1164,6 @@
         </form>
       </div>
 
-
-
       <div id="cartFooter" class="p-6 bg-white border-t border-slate-200 space-y-3 hidden">
         <div class="space-y-1 text-sm">
           <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="subtotalAmount">S/ 0.00</span>
@@ -1205,7 +1181,6 @@
       </div>
     </div>
   </div>
-
 
   <div id="socialProofToast"
     class="hidden fixed bottom-5 left-4 right-4 sm:right-auto sm:w-[370px] z-40 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 flex items-center gap-3.5 transition-all duration-300">
@@ -1233,15 +1208,11 @@
     </button>
   </div>
 
-
   <button id="scrollTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
     aria-label="Volver arriba" title="Volver arriba"
     class="hidden fixed bottom-20 right-5 z-40 w-11 h-11 rounded-full bg-white hover:bg-orange-50 text-[#F46A08] border border-slate-200 shadow-lg flex items-center justify-center cursor-pointer transition">
     ↑
   </button>
-
-
-
 
   <div class="fixed bottom-4 right-4 z-50 group">
 
@@ -1249,7 +1220,6 @@
       class="hidden sm:inline-block absolute right-full mr-3 top-1/2 -translate-y-1/2 opacity-0 translate-x-2 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 bg-white text-[#15803D] text-xs font-extrabold px-3.5 py-2 rounded-full shadow-lg border border-green-100 whitespace-nowrap">
       ¿Necesitas ayuda? ¡Escríbenos!
     </span>
-
 
     <a href="https://wa.me/51954176016?text=Hola%20Don%20Emy%2C%20quisiera%20consultar%20sobre%20un%20producto."
       target="_blank" rel="noopener noreferrer" aria-label="Chatear por WhatsApp"
@@ -1269,8 +1239,6 @@
     </a>
   </div>
 
-
-
   <script>
     const DEFAULT_CATEGORIES = [
       'Todos'
@@ -1279,8 +1247,11 @@
     const BASE_PRODUCTS = [];
     const FALLBACK_LOGO = '/img/logotipo_rojo.webp';
 
-
     (function () {
+      if (window.__PRELOADED_PRODUCT__) {
+        return;
+      }
+
       const path = window.location.pathname;
       const params = new URLSearchParams(window.location.search);
 
@@ -1305,7 +1276,6 @@
         window.location.replace('/inicio.html');
       }
     })();
-
 
     function getProductImageUrl(prod) {
       return String(
@@ -1353,7 +1323,6 @@
     ];
 
     document.getElementById('footerYear').textContent = new Date().getFullYear();
-
 
     (function () {
       const carousel = document.getElementById('heroCarousel');
@@ -1426,7 +1395,6 @@
             el.innerHTML = renderSlice(currentPhrase.slice(0, charIndex));
 
             if (charIndex >= currentPhrase.length) {
-
               if (isLastPhrase && !cycleFinished) {
                 cycleFinished = true;
                 timeoutId = setTimeout(() => {
@@ -1457,7 +1425,6 @@
             timeoutId = setTimeout(tick, deleteSpeed);
           }
         }
-
 
         function start() {
           stop();
@@ -1551,10 +1518,8 @@
         }
       });
 
-
       showSlide(0);
     })();
-
 
     function getBaseStockNumber(prod) {
       if (!prod) return null;
@@ -1612,7 +1577,6 @@
         text: detail
       });
     }
-
 
     let forceOnlineOverride = false;
 
@@ -1846,9 +1810,6 @@
       }
     }
 
-
-
-
     function getCategoryIconSVG(catName = '') {
       const n = normalizeText(catName);
       if (n.includes('mueble') || n.includes('carpinter')) {
@@ -1871,7 +1832,6 @@
       }
       return `<svg class="w-4 h-4 text-bitsyne-navy shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/></svg>`;
     }
-
 
     let suppressHoverTimer = null;
 
@@ -1948,7 +1908,6 @@
         el.classList.toggle('hidden', el.getAttribute('data-price-check') !== priceRange);
       });
     }
-
 
     function getVoterKey() {
       let key = localStorage.getItem('don_emy_voter_key');
@@ -2084,7 +2043,6 @@
       const current = getProductRating(prodId);
       const { avg, count } = getProductServerStats(prodId);
 
-
       const buttons = [1, 2, 3, 4, 5].map((n) => {
         const active = n <= current;
         return `
@@ -2108,7 +2066,6 @@
     </div>
   `;
     }
-
 
     function renderCategoryHoverList(sourceProducts = allProducts) {
       const listEl = document.getElementById('categoryHoverList');
@@ -2141,7 +2098,6 @@
       if (!topBtn) return;
       topBtn.classList.toggle('hidden', window.scrollY < 450);
     }, { passive: true });
-
 
     function updateFavoritesBadge() {
       const badge = document.getElementById('favCountBadge');
@@ -2329,7 +2285,6 @@
       closeProductPreview();
       await fetchNextProductBatch(true);
     }
-
 
     const weatherCanvas = document.getElementById('weatherEffectCanvas');
     const weatherCtx = weatherCanvas ? weatherCanvas.getContext('2d') : null;
@@ -2658,7 +2613,6 @@
       applyWeatherVisual(pickRandomAnimationOnLoad());
     }
 
-
     function getInitialPageSize() {
       const width = window.innerWidth;
       if (width < 640) return 6;
@@ -2763,7 +2717,6 @@
       return Date.now() >= endMs;
     }
 
-
     function getEffectivePrice(prod) {
       const currentRaw = Number(prod?.price ?? prod?.precio ?? 0);
       const safeCurrent = Number.isFinite(currentRaw) && currentRaw > 0 ? currentRaw : 0;
@@ -2775,7 +2728,6 @@
       }
       return safeCurrent;
     }
-
 
     function getOldPrice(prod) {
       if (isOfferExpired(prod)) return 0;
@@ -3008,6 +2960,7 @@
       if (!heroEl) return;
       heroEl.classList.toggle('hidden', Boolean(isPreviewOpen));
     }
+
     function setPreviewCartButtonContent(text, isOutOfStock = false) {
       const addBtn = document.getElementById('previewAddToCartBtn');
       if (!addBtn) return;
@@ -3074,6 +3027,7 @@
 
       updatePreviewSubtotalLive();
     }
+
     let urlBeforeProductPreview = null;
 
     function slugifyCatalogSlugPart(text = '') {
@@ -3371,13 +3325,7 @@
         ? 'https://carpinteriaoruna.com'
         : window.location.origin;
 
-      const rawCode = String(activePreviewProduct.code || activePreviewProduct.id || '').trim().toLowerCase();
-      const nameSlug = slugifyShareText(name);
-      const slug = rawCode && nameSlug
-        ? `${rawCode}-${nameSlug}`
-        : (rawCode || nameSlug || 'producto');
-
-      const shareUrl = `${origin}/producto/${slug}`;
+      const shareUrl = `${origin}${buildCleanProductUrl(activePreviewProduct)}`;
 
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(`${text} (${shareUrl})`).catch(() => { });
@@ -3453,6 +3401,7 @@
         const stockVis = getStockVisual(rel);
         const relImgSrc = relRawImg || FALLBACK_LOGO;
         const relName = rel.name || rel.nombre || '';
+        const relUrl = buildCleanProductUrl(rel);
 
         return `
       <article data-prod-id="${rel.id}" onclick="openProductPreview('${rel.id}', event)"
@@ -3490,7 +3439,8 @@
           <div class="p-2.5 space-y-1">
             <div class="flex items-center gap-1.5 min-w-0">
               ${badge ? `<span class="shrink-0 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">${escapeHTML(badge)}</span>` : ''}
-              <h4 class="text-xs sm:text-[13px] font-semibold text-slate-800 truncate">${escapeHTML(relName)}</h4>
+              <a href="${escapeHTML(relUrl)}" onclick="event.preventDefault(); event.stopPropagation(); openProductPreview('${rel.id}', event);"
+                class="text-xs sm:text-[13px] font-semibold text-slate-800 hover:text-[#F46A08] truncate block">${escapeHTML(relName)}</a>
             </div>
 
             <div class="flex items-center justify-between gap-1 pt-0.5">
@@ -3562,7 +3512,6 @@
       }
     });
 
-
     document.addEventListener('click', (e) => {
       if (!isEffectivelyOnline()) return;
       const target = e.target;
@@ -3591,7 +3540,6 @@
         closeProductPreview();
       }
     });
-
 
     const SOCIAL_PROOF_CONFIG = {
       horasReciente: 24,
@@ -4021,6 +3969,7 @@
         const isAddDisabled = Boolean(stockVis?.disabled);
         const imgSrc = rawImg || FALLBACK_LOGO;
         const prodName = p.name || p.nombre || 'Producto';
+        const prodUrl = buildCleanProductUrl(p);
 
         const card = document.createElement('article');
         card.setAttribute('data-prod-id', String(p.id));
@@ -4061,7 +4010,8 @@
         <div class="p-2.5 space-y-1">
           <div class="flex items-center gap-1.5 min-w-0">
             ${badge ? `<span class="shrink-0 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded leading-none">${escapeHTML(badge)}</span>` : ''}
-            <h3 class="text-xs sm:text-[13px] font-semibold text-slate-800 truncate">${escapeHTML(prodName)}</h3>
+            <a href="${escapeHTML(prodUrl)}" onclick="event.preventDefault(); event.stopPropagation(); openProductPreview('${p.id}', event);"
+              class="text-xs sm:text-[13px] font-semibold text-slate-800 hover:text-[#F46A08] truncate block">${escapeHTML(prodName)}</a>
           </div>
 
           <div class="flex items-center justify-between gap-1 pt-0.5">
@@ -4309,7 +4259,6 @@
         document.body.style.overflow = '';
       }
     }
-
 
     function updateDocLabels() {
       const isFac = document.getElementById('docType').value === 'FACTURA';
@@ -4835,142 +4784,200 @@
         .map((id) => document.getElementById(id))
         .filter(Boolean);
 
-      inputs.forEach((inp) => {
-        inp.addEventListener('input', (e) => {
-          if (!guardOnlineInteraction(e)) return;
+      inputs.forEach((input) => {
+        input.addEventListener('input', (e) => {
+          if (!isEffectivelyOnline()) return;
           const val = e.target.value;
-          inputs.forEach((other) => {
-            if (other !== e.target) other.value = val;
-          });
+          syncSearchInputValues(val);
           updateClearFiltersVisibility();
-
           activeSuggestionIndex = -1;
-          clearTimeout(searchSuggestTimer);
+
+          if (searchSuggestTimer) clearTimeout(searchSuggestTimer);
           if (!val.trim()) {
+            searchQuery = '';
+            hideSearchSuggestions();
+            fetchNextProductBatch(true);
+            return;
+          }
+
+          searchSuggestTimer = setTimeout(() => {
+            fetchSearchSuggestions(val);
+          }, 140);
+        });
+
+        input.addEventListener('focus', (e) => {
+          if (!isEffectivelyOnline()) return;
+          if (e.target.value.trim()) {
+            fetchSearchSuggestions(e.target.value);
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (!isEffectivelyOnline()) return;
+          if (e.key === 'ArrowDown' && currentSuggestions.length) {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex + 1) % currentSuggestions.length;
+            renderSearchSuggestions(input.value);
+            return;
+          }
+          if (e.key === 'ArrowUp' && currentSuggestions.length) {
+            e.preventDefault();
+            activeSuggestionIndex = (activeSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
+            renderSearchSuggestions(input.value);
+            return;
+          }
+          if (e.key === 'Escape') {
             hideSearchSuggestions();
             return;
           }
-          searchSuggestTimer = setTimeout(() => fetchSearchSuggestions(val), 120);
-        });
-
-        inp.addEventListener('keydown', (e) => {
-          if (!guardOnlineInteraction(e)) return;
-
-          if (e.key === 'ArrowDown') {
-            if (!currentSuggestions.length) return;
-            e.preventDefault();
-            activeSuggestionIndex = (activeSuggestionIndex + 1) % currentSuggestions.length;
-            renderSearchSuggestions(inp.value);
-          } else if (e.key === 'ArrowUp') {
-            if (!currentSuggestions.length) return;
-            e.preventDefault();
-            activeSuggestionIndex = (activeSuggestionIndex - 1 + currentSuggestions.length) % currentSuggestions.length;
-            renderSearchSuggestions(inp.value);
-          } else if (e.key === 'Enter') {
+          if (e.key === 'Enter') {
             e.preventDefault();
             if (activeSuggestionIndex >= 0 && currentSuggestions[activeSuggestionIndex]) {
               selectSearchSuggestion(currentSuggestions[activeSuggestionIndex].label);
             } else {
-              executeSearchFromUI(document.getElementById('searchBtnDesktop'));
+              executeSearchFromUI();
             }
-          } else if (e.key === 'Escape') {
-            hideSearchSuggestions();
           }
-        });
-
-        inp.addEventListener('focus', () => {
-          if (inp.value.trim()) fetchSearchSuggestions(inp.value);
         });
       });
 
       document.addEventListener('click', (e) => {
-        if (e.target instanceof Element && !e.target.closest('[data-search-wrapper]')) {
+        if (!e.target.closest('[data-search-wrapper]')) {
           hideSearchSuggestions();
         }
       });
     }
-
-
 
     async function suscribirBoletin(e) {
       e.preventDefault();
       if (!guardOnlineInteraction(e)) return;
       const input = document.getElementById('newsletterEmail');
       const btn = document.getElementById('newsletterSubmitBtn');
-      const correo = input.value.trim();
-      if (!correo) return;
+      const email = input.value.trim();
+      if (!email) return;
 
-      await runButtonWithLoading(btn, async () => {
-        try {
-          const resp = await fetch('/api/newsletter', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: correo })
-          });
-          const data = await resp.json();
-
-          if (!resp.ok || !data.ok) {
-            throw new Error(data.error || 'No se pudo registrar');
-          }
-
-          Swal.fire({
-            toast: true,
-            position: 'bottom-end',
-            showConfirmButton: false,
-            timer: 2000,
-            icon: 'success',
-            title: 'Correo registrado en el boletín'
-          });
-          input.value = '';
-        } catch (err) {
-          Swal.fire({
-            toast: true,
-            position: 'bottom-end',
-            showConfirmButton: false,
-            timer: 2500,
-            icon: 'error',
-            title: err.message || 'Error al registrar correo'
-          });
-        }
-      }, 'Enviando...');
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      allProducts.forEach((p) => getBaseStockNumber(p));
-      updateFavoritesBadge();
-      syncSortAndPriceLabels();
-      initAutoWeather();
-      bindSearchInputs();
-      updateCartUI();
-
-      if (syncOfflineLockOverlay()) {
-        return;
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span><span>Enviando...</span>`;
       }
 
       try {
-        const rawPendingModal = localStorage.getItem('don_emy_pending_wa_modal');
-        if (rawPendingModal) {
-          const parsedPending = JSON.parse(rawPendingModal);
-          if (parsedPending && parsedPending.orderCode) {
-            showPendingOrderModal(parsedPending);
-          }
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        Swal.fire({
+          icon: res.ok ? 'success' : 'info',
+          title: res.ok ? '¡Suscrito!' : 'Aviso',
+          text: data.message || 'Gracias por suscribirte a Don Emy.',
+          confirmButtonColor: '#15803D'
+        });
+        if (res.ok) input.value = '';
+      } catch (_) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Registro recibido',
+          text: 'Tu correo ha sido anotado para novedades de Don Emy.',
+          confirmButtonColor: '#15803D'
+        });
+        input.value = '';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevHtml;
         }
-      } catch (_) { }
+      }
+    }
+
+    (async function init() {
+      syncOfflineLockOverlay();
+      initAutoWeather();
+      bindSearchInputs();
+      updateFavoritesBadge();
+      syncSortAndPriceLabels();
+      updateClearFiltersVisibility();
+      updateCartUI();
+
+      const sentinel = document.getElementById('scrollSentinel');
+      if (sentinel) infiniteScrollObserver.observe(sentinel);
 
       setCatalogLoading(true, {
-        message: 'Cargando...',
-        submessage: 'Obteniendo productos Don Emy'
+        message: 'Cargando catálogo...',
+        submessage: 'Preparando productos...'
       });
 
       await initCatalogMeta();
       await fetchNextProductBatch(true);
-      refreshLiveStockDisplays();
-
-      const sentinel = document.getElementById('scrollSentinel');
-      if (sentinel) infiniteScrollObserver.observe(sentinel);
-      window.allProducts = allProducts;
       await abrirVistaPreviaDesdeUrl();
-    });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const target = document.getElementById('productsGrid');
+      if (!target) return;
+
+      function hideEmptyStateNotices() {
+        const emptyMsg = document.getElementById('noRelatedProductsMsg');
+        if (emptyMsg) {
+          emptyMsg.classList.add('hidden');
+          emptyMsg.style.display = 'none';
+        }
+
+        const endMsg = document.getElementById('endOfCatalogMsg');
+        if (endMsg) {
+          endMsg.classList.add('hidden');
+          endMsg.style.display = 'none';
+        }
+
+        const relatedBox = document.getElementById('relatedProductsGrid');
+        if (relatedBox && relatedBox.children.length === 0) {
+          const relSection = document.getElementById('relatedProductsSection');
+          if (relSection) relSection.style.display = 'none';
+        } else {
+          const relSection = document.getElementById('relatedProductsSection');
+          if (relSection) relSection.style.display = '';
+        }
+
+        const hasCards = target.querySelectorAll('article').length > 0;
+        Array.from(target.children).forEach((child) => {
+          if (child.tagName !== 'ARTICLE') {
+            if (hasCards) {
+              child.style.display = 'none';
+            } else {
+              const txt = (child.textContent || '').trim().toLowerCase();
+              if (
+                txt.includes('sin productos') ||
+                txt.includes('no hay productos') ||
+                txt.includes('no encontramos') ||
+                txt.includes('vacio') ||
+                txt.includes('vacío')
+              ) {
+                child.style.display = 'none';
+              }
+            }
+          }
+        });
+      }
+
+      const observer = new MutationObserver(() => {
+        hideEmptyStateNotices();
+      });
+
+      observer.observe(target, { childList: true, subtree: true });
+
+      const relTarget = document.getElementById('relatedProductsGrid');
+      if (relTarget) {
+        new MutationObserver(hideEmptyStateNotices).observe(relTarget, { childList: true, subtree: true });
+      }
+
+      window.addEventListener('DOMContentLoaded', hideEmptyStateNotices);
+      setTimeout(hideEmptyStateNotices, 400);
+      setTimeout(hideEmptyStateNotices, 1200);
+    })();
   </script>
 </body>
 
